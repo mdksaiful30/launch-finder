@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@source "../views";
+@source "../../app";
+
+/*
+ |───────────────────────────────────────────────────────────────────
+ | Theme tokens — change fonts and colours here only.
+ |   --font-sans     : body text
+ |   --font-display  : headings
+ |   deep-*          : main colour (river)
+ |   buoy-*          : accent colour
+ |   sand-*          : page backgrounds
+ |───────────────────────────────────────────────────────────────────
+*/
+@theme {
+    --font-sans: "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
+
+    --color-deep-50: #eef6f7;
+    --color-deep-100: #d4e9ec;
+    --color-deep-200: #a9d3da;
+    --color-deep-300: #74b5c0;
+    --color-deep-400: #3f8f9e;
+    --color-deep-500: #24707f;
+    --color-deep-600: #1b5866;
+    --color-deep-700: #164653;
+    --color-deep-800: #123843;
+    --color-deep-900: #0d2a33;
+    --color-deep-950: #081a20;
+
+    --color-buoy-50: #fff4ec;
+    --color-buoy-100: #ffe2cc;
+    --color-buoy-200: #ffc49a;
+    --color-buoy-400: #f6884a;
+    --color-buoy-500: #ec6a26;
+    --color-buoy-600: #cf5214;
+    --color-buoy-700: #a83f10;
+
+    --color-sand-50: #fbf8f2;
+    --color-sand-100: #f4eee1;
+    --color-sand-200: #e8dcc4;
+    --color-sand-300: #d6c4a0;
+}
+
+@layer base {
+    html { -webkit-text-size-adjust: 100%; }
+    body { @apply bg-sand-50 text-deep-950 antialiased; }
+    h1, h2, h3, h4 { font-family: var(--font-display); }
+    [x-cloak] { display: none !important; }
+    input, select, textarea { font: inherit; }
+}
+
+/* ── Reusable building blocks (use like normal Tailwind classes) ── */
+@utility lf-container { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+
+@utility lf-card { @apply rounded-md border border-sand-200 bg-white; }
+@utility lf-card-accent { @apply rounded-md border border-sand-200 border-l-4 border-l-buoy-500 bg-white; }
+
+@utility lf-btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-buoy-400 disabled:opacity-50; }
+@utility lf-btn-primary { @apply lf-btn bg-buoy-500 text-white hover:bg-buoy-600; }
+@utility lf-btn-deep { @apply lf-btn bg-deep-700 text-white hover:bg-deep-800; }
+@utility lf-btn-ghost { @apply lf-btn border border-sand-300 bg-white text-deep-800 hover:bg-sand-100; }
+@utility lf-btn-danger { @apply lf-btn bg-red-600 text-white hover:bg-red-700; }
+@utility lf-btn-sm { @apply px-2.5 py-1 text-xs; }
+
+@utility lf-input { @apply block w-full rounded-md border border-sand-300 bg-white px-3 py-2 text-sm text-deep-950 placeholder:text-deep-300 focus:border-deep-500 focus:outline-none focus:ring-2 focus:ring-deep-200; }
+@utility lf-label { @apply mb-1 block text-sm font-semibold text-deep-800; }
+@utility lf-help { @apply mt-1 text-xs text-deep-500; }
+
+@utility lf-badge { @apply inline-flex items-center rounded px-2 py-0.5 text-xs font-semibold whitespace-nowrap; }
+@utility lf-badge-ac { @apply lf-badge bg-deep-100 text-deep-800; }
+@utility lf-badge-nonac { @apply lf-badge bg-sand-100 text-deep-700; }
+@utility lf-badge-warn { @apply lf-badge bg-buoy-100 text-buoy-700; }
+@utility lf-badge-ok { @apply lf-badge bg-emerald-100 text-emerald-800; }
+
+@utility lf-num { @apply text-right tabular-nums whitespace-nowrap; }
+
+@utility lf-section-title {
+    @apply mb-3 flex items-center gap-2 text-lg font-bold text-deep-900;
+    &::before { content: ""; @apply inline-block h-5 w-1.5 rounded-sm bg-buoy-500; }
+}
+
+@layer components {
+    .lf-table { @apply w-full border-collapse text-sm; }
+    .lf-table th { @apply border-b-2 border-deep-700 bg-deep-50 px-3 py-2 text-left font-semibold whitespace-nowrap text-deep-800; }
+    .lf-table td { @apply border-b border-sand-200 px-3 py-2 align-top; }
+    .lf-table tbody tr:hover td { @apply bg-sand-50; }
+
+    /* scalloped wave under hero sections */
+    .lf-wave {
+        background-image: radial-gradient(circle at 10px -4px, transparent 12px, var(--color-sand-50) 13px);
+        background-size: 20px 14px;
+        background-repeat: repeat-x;
+        background-position: bottom;
+        height: 14px;
+    }
+}

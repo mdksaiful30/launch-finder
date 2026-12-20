@@ -1,0 +1,100 @@
+@extends('layouts.app')
+@section('title', $vessel->name_bn)
+
+@section('content')
+    @php
+        $photos = collect($vessel->cover_image ? [['url' => asset($vessel->cover_image), 'caption' => $vessel->name_bn]] : [])
+            ->merge($vessel->images->map(fn ($i) => ['url' => $i->url, 'caption' => $i->caption])->all());
+    @endphp
+    <section class="bg-deep-800 py-8 text-white">
+        <div class="lf-container">
+            <a href="{{ route('vessels.index') }}" class="text-sm text-deep-200 hover:text-white">← সকল লঞ্চ</a>
+            <h1 class="mt-2 text-2xl font-bold md:text-3xl">{{ $vessel->name_bn }}</h1>
+            <div class="mt-1 text-sm text-deep-100">{{ $vessel->type_label }}@if ($vessel->operator) · {{ $vessel->operator->name_bn }}@endif</div>
+        </div>
+    </section>
+
+    <div class="lf-container mt-8 grid gap-8 lg:grid-cols-[3fr_2fr]">
+        <div class="space-y-8">
+            <section x-data="{ i: 0, photos: @js($photos->values()), zoom: false }">
+                @if ($photos->isEmpty())
+                    <div class="lf-card flex aspect-[16/9] items-center justify-center bg-deep-50 text-deep-200"><x-logo class="h-24 w-24" /></div>
+                @else
+                    <button type="button" class="lf-card block w-full overflow-hidden" @click="zoom = true">
+                        <img :src="photos[i].url" :alt="photos[i].caption || ''" class="aspect-[16/9] w-full object-cover">
+                    </button>
+                    <p class="mt-1 text-xs text-deep-500" x-text="photos[i].caption"></p>
+                    <div class="mt-2 flex gap-2 overflow-x-auto" x-show="photos.length > 1">
+                        <template x-for="(p, n) in photos" :key="n">
+                            <button type="button" @click="i = n" class="shrink-0 overflow-hidden rounded border-2" :class="n === i ? 'border-buoy-500' : 'border-transparent'">
+                                <img :src="p.url" class="h-16 w-24 object-cover" alt="">
+                            </button>
+                        </template>
+                    </div>
+                    <div x-cloak x-show="zoom" class="fixed inset-0 z-50 flex items-center justify-center bg-deep-950/90 p-4" @click="zoom = false" @keydown.escape.window="zoom = false">
+                        <img :src="photos[i].url" class="max-h-full max-w-full rounded" alt="">
+                    </div>
+                @endif
+            </section>
+
+            <section>
+                <h2 class="lf-section-title">সময়সূচি</h2>
+                @if ($vessel->schedules->isEmpty())
+                    <p class="text-sm text-deep-500">সময়সূচি যুক্ত হয়নি।</p>
+                @else
+                    <div class="lf-card overflow-x-auto">
+                        <table class="lf-table">
+                            <thead><tr><th>নৌপথ</th><th>যাত্রাপথ</th><th>ছাড়ার সময়</th><th>ধরন</th></tr></thead>
+                            <tbody>
+                                @foreach ($vessel->schedules as $s)
+                                    <tr>
+                                        <td><a class="font-medium hover:text-buoy-600" href="{{ route('routes.show', $s->route) }}">{{ $s->route->name_bn }}</a></td>
+                                        <td>{{ $s->fromGhat?->name_bn }} → {{ $s->toGhat?->name_bn }}</td>
+                                        <td class="whitespace-nowrap font-semibold">{{ $s->display_time }}</td>
+                                        <td><span class="lf-badge-nonac">{{ $s->frequency_label }}</span></td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </section>
+
+            @if ($vessel->companyFares->isNotEmpty())
+                <section>
+                    <h2 class="lf-section-title">এই লঞ্চের আদায়কৃত ভাড়া</h2>
+                    <div class="lf-card overflow-x-auto">
+                        <table class="lf-table">
+                            <thead><tr><th>নৌপথ</th><th>শ্রেণি</th><th class="lf-num">ভাড়া</th></tr></thead>
+                            <tbody>
+                                @foreach ($vessel->companyFares as $cf)
+                                    <tr><td>{{ $cf->route?->name_bn }}</td><td>{{ $cf->label }}</td><td class="lf-num font-semibold">৳{{ bn_money($cf->amount) }}</td></tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            @endif
+        </div>
+
+        <aside class="space-y-6">
+            <div class="lf-card-accent p-4">
+                <h2 class="mb-3 font-bold">যোগাযোগ / কেবিন বুকিং</h2>
+                @include('partials.contacts', ['contacts' => $vessel->contacts->merge($vessel->operator?->contacts ?? collect())])
+                @if ($vessel->operator?->phone)<p class="mt-2 text-sm">কোম্পানি: <a class="font-semibold" href="tel:{{ preg_replace('/[^0-9+]/', '', en_digits($vessel->operator->phone)) }}">{{ $vessel->operator->phone }}</a></p>@endif
+                @if ($vessel->operator?->website)<p class="mt-1 text-sm"><a class="text-buoy-600 underline" href="{{ $vessel->operator->website }}" target="_blank" rel="noopener">অনলাইন বুকিং/ওয়েবসাইট</a></p>@endif
+            </div>
+            <div class="lf-card p-4 text-sm">
+                <h2 class="mb-3 font-bold">তথ্য</h2>
+                <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
+                    @if ($vessel->registration_no)<dt class="text-deep-500">নিবন্ধন</dt><dd>{{ $vessel->registration_no }}</dd>@endif
+                    @if ($vessel->decks)<dt class="text-deep-500">তলা</dt><dd>{{ bn($vessel->decks) }}</dd>@endif
+                    @if ($vessel->capacity)<dt class="text-deep-500">ধারণক্ষমতা</dt><dd>{{ bn($vessel->capacity) }} জন</dd>@endif
+                    @if ($vessel->fareClasses->isNotEmpty())<dt class="text-deep-500">শ্রেণি</dt><dd class="flex flex-wrap gap-1">@foreach ($vessel->fareClasses as $c)<span class="{{ $c->is_ac ? 'lf-badge-ac' : 'lf-badge-nonac' }}">{{ $c->name_bn }}</span>@endforeach</dd>@endif
+                    @if ($vessel->source)<dt class="text-deep-500">তথ্যসূত্র</dt><dd class="text-xs">{{ $vessel->source }}</dd>@endif
+                </dl>
+                @if ($vessel->description)<p class="mt-3 whitespace-pre-line text-deep-700">{{ $vessel->description }}</p>@endif
+            </div>
+        </aside>
+    </div>
+@endsection
