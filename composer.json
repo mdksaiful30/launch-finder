@@ -4,7 +4,9 @@
     "description": "Launch Finder — নৌযানের সময়সূচি, সরকারি ভাড়া ও যোগাযোগ (Laravel + Blade + Tailwind CSS + Alpine.js)",
     "license": "proprietary",
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
+        "ext-mbstring": "*",
+        "ext-pdo_mysql": "*",
         "laravel/framework": "^13.0"
     },
     "autoload": {
