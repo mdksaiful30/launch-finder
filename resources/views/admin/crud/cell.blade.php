@@ -31,7 +31,7 @@
         @if ($src)
             <img src="{{ asset($src) }}" alt="" class="h-10 w-14 rounded object-cover">
         @else
-            <span class="inline-flex h-10 w-14 items-center justify-center rounded bg-deep-50 text-deep-200"><x-logo class="h-6 w-6" /></span>
+            <span class="inline-flex h-10 w-14 items-center justify-center rounded bg-deep-50 text-deep-200"><x-logo :mono="true" class="h-6 w-6" /></span>
         @endif
         @break
     @case('list')

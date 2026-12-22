@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <section class="relative bg-deep-800 text-white">
+    <section class="lf-hero relative bg-deep-800 text-white">
         <div class="lf-container pb-14 pt-10 md:pt-14">
             <p class="mb-2 text-sm font-semibold uppercase tracking-wider text-buoy-200">নৌপথে যাত্রা পরিকল্পনা</p>
             <h1 class="max-w-3xl text-3xl font-bold leading-snug md:text-4xl">কোন লঞ্চ কখন ছাড়ে, সরকারি ভাড়া কত — উৎস ও গন্তব্য বেছে নিন</h1>

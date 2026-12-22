@@ -23,7 +23,7 @@
                                     @if ($v->cover_url)
                                         <img src="{{ $v->cover_url }}" alt="" class="h-8 w-12 rounded object-cover">
                                     @else
-                                        <span class="flex h-8 w-12 items-center justify-center rounded bg-deep-50 text-deep-300"><x-logo class="h-5 w-5" /></span>
+                                        <span class="flex h-8 w-12 items-center justify-center rounded bg-deep-50 text-deep-300"><x-logo :mono="true" class="h-5 w-5" /></span>
                                     @endif
                                     <span class="font-medium">{{ $v->name_bn }}</span>
                                 </a>

@@ -18,7 +18,7 @@
         <div class="space-y-8">
             <section x-data="{ i: 0, photos: @js($photos->values()), zoom: false }">
                 @if ($photos->isEmpty())
-                    <div class="lf-card flex aspect-[16/9] items-center justify-center bg-deep-50 text-deep-200"><x-logo class="h-24 w-24" /></div>
+                    <div class="lf-card flex aspect-[16/9] items-center justify-center bg-deep-50 text-deep-200"><x-logo :mono="true" class="h-24 w-24" /></div>
                 @else
                     <button type="button" class="lf-card block w-full overflow-hidden" @click="zoom = true">
                         <img :src="photos[i].url" :alt="photos[i].caption || ''" class="aspect-[16/9] w-full object-cover">

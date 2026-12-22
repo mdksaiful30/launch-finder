@@ -12,9 +12,10 @@
  |                     (Inter for English, Noto Serif Bengali for Bangla)
  |   --font-serif    : Noto Serif Bengali, for the Tailwind class "font-serif"
  |   Font files are loaded in layouts/app.blade.php and layouts/admin.blade.php.
- |   deep-*          : main colour (river)
- |   buoy-*          : accent colour
- |   sand-*          : page backgrounds
+ |   ag-*            : the four Antigravity logo colours (gradients, highlights)
+ |   deep-*          : main colour (blue ink: header, footer, text)
+ |   buoy-*          : accent colour (Antigravity blue, darkened for readable buttons)
+ |   sand-*          : page backgrounds (cool grey)
  |───────────────────────────────────────────────────────────────────
 */
 @theme {
@@ -22,30 +23,41 @@
     --font-display: "Inter", "Noto Serif Bengali", "Noto Sans Bengali", ui-serif, Georgia, serif;
     --font-serif: "Noto Serif Bengali", ui-serif, Georgia, serif;
 
-    --color-deep-50: #eef6f7;
-    --color-deep-100: #d4e9ec;
-    --color-deep-200: #a9d3da;
-    --color-deep-300: #74b5c0;
-    --color-deep-400: #3f8f9e;
-    --color-deep-500: #24707f;
-    --color-deep-600: #1b5866;
-    --color-deep-700: #164653;
-    --color-deep-800: #123843;
-    --color-deep-900: #0d2a33;
-    --color-deep-950: #081a20;
+    --color-ag-blue: #3186ff;
+    --color-ag-green: #7dc067;
+    --color-ag-yellow: #e0b43a;
+    --color-ag-red: #ec5f52;
 
-    --color-buoy-50: #fff4ec;
-    --color-buoy-100: #ffe2cc;
-    --color-buoy-200: #ffc49a;
-    --color-buoy-400: #f6884a;
-    --color-buoy-500: #ec6a26;
-    --color-buoy-600: #cf5214;
-    --color-buoy-700: #a83f10;
+    --color-emerald-50: #f1f9ee;
+    --color-emerald-100: #def1d8;
+    --color-emerald-200: #c2e4b7;
+    --color-emerald-800: #2f6320;
+    --color-emerald-900: #244c19;
 
-    --color-sand-50: #fbf8f2;
-    --color-sand-100: #f4eee1;
-    --color-sand-200: #e8dcc4;
-    --color-sand-300: #d6c4a0;
+    --color-deep-50: #f2f6fd;
+    --color-deep-100: #e2eafb;
+    --color-deep-200: #c3d3f5;
+    --color-deep-300: #93acdf;
+    --color-deep-400: #5f7cb8;
+    --color-deep-500: #43609c;
+    --color-deep-600: #33497d;
+    --color-deep-700: #273861;
+    --color-deep-800: #1e2a4a;
+    --color-deep-900: #161e36;
+    --color-deep-950: #0e1322;
+
+    --color-buoy-50: #eef5ff;
+    --color-buoy-100: #d9e9ff;
+    --color-buoy-200: #a9ceff;
+    --color-buoy-400: #5ca0ff;
+    --color-buoy-500: #1f6fe5;
+    --color-buoy-600: #185abc;
+    --color-buoy-700: #144892;
+
+    --color-sand-50: #f8f9fc;
+    --color-sand-100: #eef1f6;
+    --color-sand-200: #e1e5ee;
+    --color-sand-300: #ccd2df;
 }
 
 @layer base {
@@ -100,4 +112,14 @@
         background-position: bottom;
         height: 14px;
     }
+}
+
+/* ── Antigravity colour accents ── */
+@utility lf-rainbow { background-image: linear-gradient(90deg, var(--color-ag-blue), var(--color-ag-green), var(--color-ag-yellow), var(--color-ag-red), var(--color-ag-blue)); }
+@utility lf-hero {
+    background-image:
+        radial-gradient(40rem 22rem at 8% 0%, rgb(125 192 103 / 0.22), transparent 70%),
+        radial-gradient(34rem 20rem at 55% -5%, rgb(224 180 58 / 0.16), transparent 70%),
+        radial-gradient(38rem 24rem at 92% 5%, rgb(236 95 82 / 0.24), transparent 70%),
+        radial-gradient(60rem 30rem at 50% 110%, rgb(49 134 255 / 0.38), transparent 70%);
 }
