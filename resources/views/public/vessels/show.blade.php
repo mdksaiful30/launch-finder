@@ -91,7 +91,6 @@
                     @if ($vessel->decks)<dt class="text-deep-500">তলা</dt><dd>{{ bn($vessel->decks) }}</dd>@endif
                     @if ($vessel->capacity)<dt class="text-deep-500">ধারণক্ষমতা</dt><dd>{{ bn($vessel->capacity) }} জন</dd>@endif
                     @if ($vessel->fareClasses->isNotEmpty())<dt class="text-deep-500">শ্রেণি</dt><dd class="flex flex-wrap gap-1">@foreach ($vessel->fareClasses as $c)<span class="{{ $c->is_ac ? 'lf-badge-ac' : 'lf-badge-nonac' }}">{{ $c->name_bn }}</span>@endforeach</dd>@endif
-                    @if ($vessel->source)<dt class="text-deep-500">তথ্যসূত্র</dt><dd class="text-xs">{{ $vessel->source }}</dd>@endif
                 </dl>
                 @if ($vessel->description)<p class="mt-3 whitespace-pre-line text-deep-700">{{ $vessel->description }}</p>@endif
             </div>

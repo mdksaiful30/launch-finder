@@ -11,7 +11,6 @@
                 <span>মোট দূরত্ব: <strong class="text-white">{{ bn_km($route->total_km) }} কি.মি.</strong></span>
                 <span>ঘাট: <strong class="text-white">{{ bn($route->stops->count()) }}টি</strong></span>
                 <span>নির্ধারিত ট্রিপ: <strong class="text-white">{{ bn($route->schedules->count()) }}টি</strong></span>
-                @if ($route->source_list)<span>সূত্র: {{ $route->source_list }}</span>@endif
             </div>
         </div>
     </section>
@@ -75,7 +74,7 @@
                 <h2 class="lf-section-title">কোম্পানির আদায়কৃত ভাড়া</h2>
                 <div class="lf-card overflow-x-auto">
                     <table class="lf-table">
-                        <thead><tr><th>যাত্রাপথ</th><th>শ্রেণি</th><th class="lf-num">ভাড়া</th><th>সমতুল্য সরকারি শ্রেণি</th><th>উৎস</th></tr></thead>
+                        <thead><tr><th>যাত্রাপথ</th><th>শ্রেণি</th><th class="lf-num">ভাড়া</th><th>সমতুল্য সরকারি শ্রেণি</th></tr></thead>
                         <tbody>
                             @foreach ($route->companyFares as $cf)
                                 <tr>
@@ -83,7 +82,6 @@
                                     <td class="font-medium">{{ $cf->label }}</td>
                                     <td class="lf-num font-semibold">৳{{ bn_money($cf->amount) }}</td>
                                     <td>{{ $cf->fareClass?->name_bn ?? '—' }}</td>
-                                    <td class="text-xs text-deep-500">{{ $cf->source }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

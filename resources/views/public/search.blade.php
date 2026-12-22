@@ -54,7 +54,7 @@
                         @else
                             <div class="overflow-x-auto">
                                 <table class="lf-table">
-                                    <thead><tr><th>কোম্পানির শ্রেণি</th><th class="lf-num">কোম্পানির ভাড়া</th><th>সমতুল্য সরকারি শ্রেণি</th><th class="lf-num">সরকারি ভাড়া</th><th>পার্থক্য</th><th>উৎস</th></tr></thead>
+                                    <thead><tr><th>কোম্পানির শ্রেণি</th><th class="lf-num">কোম্পানির ভাড়া</th><th>সমতুল্য সরকারি শ্রেণি</th><th class="lf-num">সরকারি ভাড়া</th><th>পার্থক্য</th><th>তারিখ</th></tr></thead>
                                     <tbody>
                                         @foreach ($opt['company'] as $cf)
                                             @php($gov = $cf->fareClass ? ($opt['fare']['classes'][$cf->fareClass->code]['fare'] ?? null) : null)
@@ -74,7 +74,7 @@
                                                         @endif
                                                     @endif
                                                 </td>
-                                                <td class="text-xs text-deep-500">{{ $cf->source }}@if ($cf->collected_on) · {{ bn($cf->collected_on->format('d-m-Y')) }}@endif</td>
+                                                <td class="text-xs text-deep-500">@if ($cf->collected_on){{ bn($cf->collected_on->format('d-m-Y')) }}@endif</td>
                                             </tr>
                                         @endforeach
                                     </tbody>
