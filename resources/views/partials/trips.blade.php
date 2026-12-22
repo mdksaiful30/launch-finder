@@ -1,6 +1,6 @@
 {{-- $trips = collection of Schedule (with vessels, fromGhat, toGhat) --}}
 <div class="overflow-x-auto">
-    <table class="lf-table">
+    <table class="lf-table lf-stack">
         <thead>
             <tr>
                 <th class="w-12">ক্র.</th>

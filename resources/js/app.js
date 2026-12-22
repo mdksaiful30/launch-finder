@@ -112,5 +112,13 @@ Alpine.store('confirm', {
     yes() { if (this.form) this.form.submit(); this.open = false; },
 });
 
+/* ── Phone layout for tables: copy each column heading onto its cells ── */
+document.querySelectorAll('table.lf-stack').forEach((table) => {
+    const heads = [...table.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+    table.querySelectorAll(':scope > tbody > tr > td:not([colspan]):not([data-label])').forEach((td) => {
+        td.dataset.label = heads[td.cellIndex] || '';
+    });
+});
+
 window.Alpine = Alpine;
 Alpine.start();

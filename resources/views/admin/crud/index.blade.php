@@ -16,21 +16,21 @@
     </div>
 
     <form method="GET" class="mb-4 flex flex-wrap gap-2">
-        <input name="q" value="{{ request('q') }}" class="lf-input max-w-xs" placeholder="খুঁজুন…">
+        <input name="q" value="{{ request('q') }}" class="lf-input w-full sm:max-w-xs" placeholder="খুঁজুন…">
         @if ($filterOptions)
-            <select name="filter" class="lf-input max-w-xs" onchange="this.form.submit()">
+            <select name="filter" class="lf-input w-full sm:max-w-xs" onchange="this.form.submit()">
                 <option value="">{{ $r['filter']['label'] }}: সব</option>
                 @foreach ($filterOptions as $val => $label)
                     <option value="{{ $val }}" @selected((string) request('filter') === (string) $val)>{{ $label }}</option>
                 @endforeach
             </select>
         @endif
-        <button class="lf-btn-deep">খুঁজুন</button>
+        <button class="lf-btn-deep flex-1 sm:flex-none">খুঁজুন</button>
         @if (request('q') || request('filter'))<a href="{{ route('admin.crud.index', $r['slug']) }}" class="lf-btn-ghost">মুছুন</a>@endif
     </form>
 
     <div class="lf-card overflow-x-auto">
-        <table class="lf-table">
+        <table class="lf-table lf-stack">
             <thead>
                 <tr>
                     @foreach ($r['columns'] as $col => $spec)
@@ -45,7 +45,7 @@
                         @foreach ($r['columns'] as $col => $spec)
                             <td @class(['font-semibold text-deep-900' => $loop->first])>@include('admin.crud.cell')</td>
                         @endforeach
-                        <td class="whitespace-nowrap text-right">
+                        <td class="lf-actions whitespace-nowrap text-right">
                             @if ($r['slug'] === 'fare-rates' && ! $item->is_active)
                                 <form method="POST" action="{{ route('admin.fare-rates.activate', $item->id) }}" class="inline">@csrf<button class="lf-btn-ghost lf-btn-sm">সক্রিয় করুন</button></form>
                             @endif

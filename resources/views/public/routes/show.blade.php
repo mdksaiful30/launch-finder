@@ -19,7 +19,7 @@
         <section>
             <h2 class="lf-section-title">{{ $route->stops->first()?->ghat?->name_bn }} থেকে প্রতিটি ঘাটের শ্রেণিভিত্তিক সরকারি ভাড়া (টাকা)</h2>
             <div class="lf-card overflow-x-auto">
-                <table class="lf-table">
+                <table class="lf-table lf-sticky">
                     <thead>
                         <tr>
                             <th rowspan="2">ঘাট</th>
@@ -73,7 +73,7 @@
             <section>
                 <h2 class="lf-section-title">কোম্পানির আদায়কৃত ভাড়া</h2>
                 <div class="lf-card overflow-x-auto">
-                    <table class="lf-table">
+                    <table class="lf-table lf-stack">
                         <thead><tr><th>যাত্রাপথ</th><th>শ্রেণি</th><th class="lf-num">ভাড়া</th><th>সমতুল্য সরকারি শ্রেণি</th></tr></thead>
                         <tbody>
                             @foreach ($route->companyFares as $cf)

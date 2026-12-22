@@ -8,29 +8,31 @@
     </div>
     @error('stops')<p class="mb-2 text-xs text-red-700">{{ $message }}</p>@enderror
     <div class="overflow-x-auto rounded-md border border-sand-300">
-        <table class="lf-table">
+        <table class="lf-table lf-stack">
             <thead>
                 <tr><th class="w-10">#</th><th>ঘাট</th><th class="w-36">উৎস হতে দূরত্ব (কি.মি.)</th><th class="w-24 lf-num">আগের ঘাট থেকে</th><th class="w-28 lf-num">ডেক ভাড়া (হিসাব)</th><th class="w-32">মুদ্রিত ভাড়া (ঐচ্ছিক)</th><th class="w-32"></th></tr>
             </thead>
             <tbody>
                 <template x-for="(row, i) in rows" :key="row.key">
                     <tr>
-                        <td class="text-deep-500" x-text="bn(i + 1)"></td>
-                        <td>
+                        <td data-label="#" class="text-deep-500" x-text="bn(i + 1)"></td>
+                        <td data-label="ঘাট">
                             <select :name="`stops[${i}][ghat_id]`" x-model="row.ghat_id" class="lf-input py-1.5" required>
                                 <option value="">— ঘাট বাছাই —</option>
                                 <template x-for="g in ghats" :key="g.id"><option :value="g.id" x-text="g.name" :selected="String(g.id) === String(row.ghat_id)"></option></template>
                             </select>
                         </td>
-                        <td><input type="number" step="any" min="0" :name="`stops[${i}][km]`" x-model="row.km" class="lf-input py-1.5" required :readonly="i === 0"></td>
-                        <td class="lf-num text-deep-500" x-text="segment(i) === '' ? '' : bn(segment(i))"></td>
-                        <td class="lf-num font-semibold" x-text="i === 0 ? '—' : (deck(row) === '' ? '' : '৳' + bnMoney(deck(row)))"></td>
-                        <td><input type="number" min="0" :name="`stops[${i}][printed]`" x-model="row.printed" class="lf-input py-1.5"></td>
-                        <td class="whitespace-nowrap text-right">
-                            <button type="button" class="rounded px-1.5 py-1 hover:bg-sand-100" title="উপরে" @click="up(i)">↑</button>
-                            <button type="button" class="rounded px-1.5 py-1 hover:bg-sand-100" title="নিচে" @click="down(i)">↓</button>
-                            <button type="button" class="rounded px-1.5 py-1 hover:bg-sand-100" title="নিচে নতুন" @click="add(i)">＋</button>
-                            <button type="button" class="rounded px-1.5 py-1 text-red-700 hover:bg-red-50" title="মুছুন" @click="remove(i)">✕</button>
+                        <td data-label="দূরত্ব (কি.মি.)"><input type="number" step="any" min="0" :name="`stops[${i}][km]`" x-model="row.km" class="lf-input py-1.5" required :readonly="i === 0"></td>
+                        <td data-label="আগের ঘাট থেকে" class="lf-num text-deep-500" x-text="segment(i) === '' ? '' : bn(segment(i))"></td>
+                        <td data-label="ডেক ভাড়া" class="lf-num font-semibold" x-text="i === 0 ? '—' : (deck(row) === '' ? '' : '৳' + bnMoney(deck(row)))"></td>
+                        <td data-label="মুদ্রিত ভাড়া"><input type="number" min="0" :name="`stops[${i}][printed]`" x-model="row.printed" class="lf-input py-1.5"></td>
+                        <td data-label="কাজ" class="whitespace-nowrap text-right">
+                            <span class="inline-flex gap-1">
+                            <button type="button" class="rounded px-2.5 py-2 sm:px-1.5 sm:py-1 hover:bg-sand-100" title="উপরে" @click="up(i)">↑</button>
+                            <button type="button" class="rounded px-2.5 py-2 sm:px-1.5 sm:py-1 hover:bg-sand-100" title="নিচে" @click="down(i)">↓</button>
+                            <button type="button" class="rounded px-2.5 py-2 sm:px-1.5 sm:py-1 hover:bg-sand-100" title="নিচে নতুন" @click="add(i)">＋</button>
+                            <button type="button" class="rounded px-2.5 py-2 sm:px-1.5 sm:py-1 text-red-700 hover:bg-red-50" title="মুছুন" @click="remove(i)">✕</button>
+                            </span>
                         </td>
                     </tr>
                 </template>

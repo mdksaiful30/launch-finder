@@ -12,11 +12,11 @@
     <div class="lf-container mt-8 space-y-8">
         @if ($rate)
             <div class="lf-card overflow-x-auto">
-                <table class="lf-table">
+                <table class="lf-table lf-stack">
                     <thead><tr><th>নৌপথের ধরন</th><th class="lf-num">প্রথম {{ bn_km($rate->speed_step_km) }} কি.মি.</th><th class="lf-num">পরবর্তী {{ bn_km($rate->speed_step_km) }} কি.মি.</th><th class="lf-num">অবশিষ্ট দূরত্ব</th></tr></thead>
                     <tbody>
                         <tr><td class="font-semibold">শান্ত</td><td class="lf-num">{{ bn($rate->speed_calm_first) }} টাকা/কি.মি.</td><td class="lf-num">{{ bn($rate->speed_calm_second) }} টাকা/কি.মি.</td><td class="lf-num">{{ bn($rate->speed_calm_rest) }} টাকা/কি.মি.</td></tr>
-                        <tr><td class="font-semibold">অশান্ত</td><td class="lf-num">{{ bn($rate->speed_rough_first) }} টাকা/কি.মি.</td><td class="lf-num" colspan="2">{{ bn($rate->speed_rough_rest) }} টাকা/কি.মি.</td></tr>
+                        <tr><td class="font-semibold">অশান্ত</td><td class="lf-num">{{ bn($rate->speed_rough_first) }} টাকা/কি.মি.</td><td class="lf-num" colspan="2" data-label="{{ 'অবশিষ্ট দূরত্ব' }}">{{ bn($rate->speed_rough_rest) }} টাকা/কি.মি.</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -26,7 +26,7 @@
             <section>
                 <h2 class="lf-section-title">{{ $port }}</h2>
                 <div class="lf-card overflow-x-auto">
-                    <table class="lf-table">
+                    <table class="lf-table lf-stack">
                         <thead><tr><th class="w-24">কোড</th><th>নৌরুট</th><th>নৌপথ</th><th class="lf-num">নির্ধারিত ভাড়া</th><th></th></tr></thead>
                         <tbody>
                             @foreach ($list as $sb)

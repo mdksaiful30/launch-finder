@@ -23,7 +23,7 @@
                 </div>
             @endif
             <div class="lf-card overflow-x-auto">
-                <table class="lf-table">
+                <table class="lf-table lf-stack">
                     <thead><tr><th>শ্রেণি</th><th>বিবরণ</th><th>এসি/নন-এসি</th><th>একক</th><th class="lf-num">ডেক ভাড়ার গুণ</th></tr></thead>
                     <tbody>
                         @foreach ($classes as $c)

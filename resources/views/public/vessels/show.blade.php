@@ -43,7 +43,7 @@
                     <p class="text-sm text-deep-500">সময়সূচি যুক্ত হয়নি।</p>
                 @else
                     <div class="lf-card overflow-x-auto">
-                        <table class="lf-table">
+                        <table class="lf-table lf-stack">
                             <thead><tr><th>নৌপথ</th><th>যাত্রাপথ</th><th>ছাড়ার সময়</th><th>ধরন</th></tr></thead>
                             <tbody>
                                 @foreach ($vessel->schedules as $s)
@@ -64,7 +64,7 @@
                 <section>
                     <h2 class="lf-section-title">এই লঞ্চের আদায়কৃত ভাড়া</h2>
                     <div class="lf-card overflow-x-auto">
-                        <table class="lf-table">
+                        <table class="lf-table lf-stack">
                             <thead><tr><th>নৌপথ</th><th>শ্রেণি</th><th class="lf-num">ভাড়া</th></tr></thead>
                             <tbody>
                                 @foreach ($vessel->companyFares as $cf)

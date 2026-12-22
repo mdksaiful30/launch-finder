@@ -53,7 +53,7 @@
                             <p class="text-sm text-deep-500">এই রুটে কোম্পানির আদায়কৃত ভাড়ার তথ্য এখনো যুক্ত হয়নি।</p>
                         @else
                             <div class="overflow-x-auto">
-                                <table class="lf-table">
+                                <table class="lf-table lf-stack">
                                     <thead><tr><th>কোম্পানির শ্রেণি</th><th class="lf-num">কোম্পানির ভাড়া</th><th>সমতুল্য সরকারি শ্রেণি</th><th class="lf-num">সরকারি ভাড়া</th><th>পার্থক্য</th><th>তারিখ</th></tr></thead>
                                     <tbody>
                                         @foreach ($opt['company'] as $cf)
@@ -99,7 +99,7 @@
             <section>
                 <h2 class="lf-section-title">স্পিডবোট</h2>
                 <div class="lf-card overflow-x-auto">
-                    <table class="lf-table">
+                    <table class="lf-table lf-stack">
                         <thead><tr><th>নৌরুট</th><th>নদী বন্দর</th><th>নৌপথ</th><th class="lf-num">সরকার নির্ধারিত ভাড়া (জনপ্রতি)</th></tr></thead>
                         <tbody>
                             @foreach ($speedboats as $sb)

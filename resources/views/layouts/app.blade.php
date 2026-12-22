@@ -19,7 +19,7 @@
 </head>
 <body class="flex min-h-screen flex-col">
     <div class="lf-rainbow h-1"></div>
-    <header class="bg-deep-900 text-white" x-data="{ menu: false }">
+    <header class="bg-deep-900 text-white" x-data="{ menu: false }" @keydown.escape.window="menu = false">
         <div class="lf-container flex items-center justify-between gap-4 py-3">
             <a href="{{ route('home') }}" class="flex items-center gap-3">
                 <x-logo class="h-9 w-9 text-buoy-400" />
@@ -28,19 +28,19 @@
                     <span class="hidden text-xs text-deep-200 sm:block">{{ config('launch.tagline') }}</span>
                 </span>
             </a>
-            <button class="rounded p-2 hover:bg-deep-800 md:hidden" @click="menu = !menu" aria-label="মেনু">
+            <button class="rounded p-2 hover:bg-deep-800 lg:hidden" :aria-expanded="menu" @click="menu = !menu" aria-label="মেনু">
                 <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             </button>
-            <nav class="hidden items-center gap-1 text-sm md:flex">
+            <nav class="hidden flex-wrap items-center justify-end gap-1 text-sm lg:flex">
                 @foreach ($headerMenu as $link)
                     <a href="{{ $link->href }}" @if ($link->new_tab) target="_blank" rel="noopener" @endif @class(['rounded px-3 py-2 font-medium hover:bg-deep-800', 'bg-deep-800 text-buoy-200' => $link->is_current])>{{ $link->label }}</a>
                 @endforeach
             </nav>
         </div>
-        <nav x-cloak x-show="menu" class="border-t border-deep-800 md:hidden">
+        <nav x-cloak x-show="menu" class="max-h-[70vh] overflow-y-auto border-t border-deep-800 lg:hidden">
             <div class="lf-container flex flex-col py-2 text-sm">
                 @foreach ($headerMenu as $link)
-                    <a href="{{ $link->href }}" @if ($link->new_tab) target="_blank" rel="noopener" @endif class="rounded px-2 py-2 hover:bg-deep-800">{{ $link->label }}</a>
+                    <a href="{{ $link->href }}" @if ($link->new_tab) target="_blank" rel="noopener" @endif @class(['rounded px-2 py-2.5 hover:bg-deep-800', 'bg-deep-800 text-buoy-200' => $link->is_current])>{{ $link->label }}</a>
                 @endforeach
             </div>
         </nav>
@@ -104,7 +104,7 @@
 
         {{-- report dialog --}}
         <div x-cloak x-show="report" x-transition.opacity class="fixed inset-0 z-50 flex items-center justify-center bg-deep-950/70 p-4" @keydown.escape.window="report = false">
-            <form method="POST" action="{{ route('reports.store') }}" class="w-full max-w-lg rounded-md bg-white p-5 text-deep-950" @click.outside="report = false">
+            <form method="POST" action="{{ route('reports.store') }}" class="max-h-full w-full max-w-lg overflow-y-auto rounded-md bg-white p-5 text-deep-950" @click.outside="report = false">
                 @csrf
                 <input type="hidden" name="page_url" value="{{ request()->fullUrl() }}">
                 <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off">

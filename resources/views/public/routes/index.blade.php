@@ -16,7 +16,7 @@
             <section id="cat-{{ $loop->index }}" class="mb-10">
                 <h2 class="lf-section-title">{{ $category }} <span class="text-sm font-normal text-deep-500">({{ bn($routes->count()) }}টি)</span></h2>
                 <div class="lf-card overflow-x-auto">
-                    <table class="lf-table">
+                    <table class="lf-table lf-stack">
                         <thead>
                             <tr><th class="w-24">রুট কোড</th><th>নৌপথ</th><th>উৎস</th><th>শেষ গন্তব্য</th><th class="lf-num">দূরত্ব</th><th class="lf-num">ঘাট</th><th class="lf-num">ট্রিপ</th></tr>
                         </thead>

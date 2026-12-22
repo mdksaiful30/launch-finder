@@ -123,3 +123,39 @@
         radial-gradient(38rem 24rem at 92% 5%, rgb(236 95 82 / 0.24), transparent 70%),
         radial-gradient(60rem 30rem at 50% 110%, rgb(49 134 255 / 0.38), transparent 70%);
 }
+
+/* ── Responsive rules (unlayered, so they win over utility classes) ── */
+
+/* grid columns may shrink below their content; wide content scrolls inside its own box */
+:where(.grid) > * { min-width: 0; }
+
+/* phones: each row of a "lf-stack" table becomes a card of label / value lines */
+@media (max-width: 639px) {
+    .lf-stack, .lf-stack tbody, .lf-stack tr, .lf-stack td { display: block; width: 100%; }
+    .lf-stack thead { display: none; }
+    .lf-stack tbody tr { border-bottom: 2px solid var(--color-sand-200); padding: .5rem 0; }
+    .lf-stack tbody tr:last-child { border-bottom: 0; }
+    .lf-stack td { display: grid; grid-template-columns: minmax(6rem, 36%) minmax(0, 1fr); column-gap: .75rem; align-items: start; border: 0; padding: .25rem .75rem; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+    .lf-stack td::before { content: attr(data-label); grid-column: 1; grid-row: 1 / span 3; font-size: .75rem; font-weight: 600; color: var(--color-deep-500); }
+    .lf-stack td > * { grid-column: 2; justify-self: start; }
+    .lf-stack td > .lf-input { justify-self: stretch; }
+    .lf-stack td[colspan]:not([data-label]) { display: block; text-align: center; }
+    .lf-stack td[colspan]:not([data-label])::before { content: none; }
+    .lf-stack td.lf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+    .lf-stack td.lf-actions::before { flex: 0 0 calc(36% - .5rem); }
+}
+
+/* wide fare matrix: keep the ghat name visible while scrolling sideways */
+.lf-sticky thead tr:first-child th:first-child,
+.lf-sticky tbody td:first-child { position: sticky; left: 0; z-index: 1; }
+.lf-sticky tbody td:first-child { background: #fff; }
+
+/* 16px form text on phones stops iOS from zooming in on focus */
+@media (max-width: 767px) {
+    .lf-input { font-size: 1rem; }
+}
+
+/* finger-sized controls on touch screens */
+@media (pointer: coarse) {
+    [class*="lf-btn"], .lf-input { min-height: 2.5rem; }
+}

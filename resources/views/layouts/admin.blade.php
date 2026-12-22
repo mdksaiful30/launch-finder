@@ -15,10 +15,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-sand-100" x-data="{ nav: false }">
+<body class="bg-sand-100" x-data="{ nav: false }" :class="nav && 'max-lg:overflow-hidden'" @keydown.escape.window="nav = false">
     <div class="flex min-h-screen">
         {{-- sidebar --}}
-        <aside :class="nav ? 'translate-x-0' : '-translate-x-full'" class="fixed inset-y-0 left-0 z-40 w-64 shrink-0 overflow-y-auto bg-deep-950 text-deep-100 transition-transform lg:static lg:translate-x-0">
+        <aside :class="nav ? 'translate-x-0' : '-translate-x-full'" class="fixed inset-y-0 left-0 z-40 w-64 max-w-[85vw] shrink-0 overflow-y-auto bg-deep-950 text-deep-100 transition-transform lg:static lg:translate-x-0">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 border-b border-deep-900 px-4 py-4">
                 <x-logo class="h-8 w-8 text-buoy-400" />
                 <span><span class="block font-bold text-white">{{ config('launch.site_name') }}</span><span class="text-xs text-deep-300">অ্যাডমিন ড্যাশবোর্ড</span></span>
@@ -30,7 +30,7 @@
                     @foreach ($slugs as $slug)
                         @php($res = \App\Admin\Resources::get($slug))
                         @php($on = request()->route('resource') === $slug)
-                        <a href="{{ route('admin.crud.index', $slug) }}" @class(['flex items-center justify-between rounded px-3 py-1.5', 'bg-deep-800 text-white' => $on, 'hover:bg-deep-900' => ! $on])>
+                        <a href="{{ route('admin.crud.index', $slug) }}" @class(['flex items-center justify-between rounded px-3 py-2.5 lg:py-1.5', 'bg-deep-800 text-white' => $on, 'hover:bg-deep-900' => ! $on])>
                             <span>{{ $res['title'] }}</span>
                             @if ($slug === 'fare-rates')<span class="rounded bg-buoy-500 px-1.5 text-[10px] font-bold text-white">কেন্দ্রীয়</span>@endif
                         </a>
@@ -41,10 +41,10 @@
         <div x-cloak x-show="nav" class="fixed inset-0 z-30 bg-deep-950/50 lg:hidden" @click="nav = false"></div>
 
         <div class="flex min-w-0 flex-1 flex-col">
-            <header class="flex items-center justify-between gap-3 border-b border-sand-200 bg-white px-4 py-3">
+            <header class="flex flex-wrap items-center justify-between gap-3 border-b border-sand-200 bg-white px-4 py-3">
                 <div class="flex items-center gap-3">
                     <button class="rounded p-1.5 hover:bg-sand-100 lg:hidden" @click="nav = true" aria-label="মেনু"><svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-                    <div class="text-sm text-deep-600">
+                    <div @class(['text-sm text-deep-600', 'hidden sm:block' => $activeFareRate])>
                         @if ($activeFareRate)
                             সক্রিয় ভাড়ার হার: <strong class="text-deep-900">{{ bn($activeFareRate->launch_rate_first) }} / {{ bn($activeFareRate->launch_rate_after) }} টাকা প্রতি কি.মি.</strong>, সর্বনিম্ন {{ bn_money($activeFareRate->launch_min_fare) }}
                         @else
@@ -52,7 +52,7 @@
                         @endif
                     </div>
                 </div>
-                <div class="flex items-center gap-3 text-sm">
+                <div class="ml-auto flex items-center gap-3 whitespace-nowrap text-sm">
                     <a href="{{ route('home') }}" target="_blank" class="text-deep-600 hover:text-buoy-600">সাইট দেখুন ↗</a>
                     <span class="hidden text-deep-400 sm:inline">|</span>
                     <span class="hidden sm:inline">{{ auth()->user()->name }}</span>
