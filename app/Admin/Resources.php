@@ -33,8 +33,8 @@ class Resources
     {
         return [
             'ভাড়া নিয়ন্ত্রণ' => ['fare-rates', 'fare-classes', 'fare-overrides'],
-            'নৌরুট ও ঘাট' => ['routes', 'ghats', 'river-ports', 'speedboat-routes'],
-            'লঞ্চ ও সময়সূচি' => ['vessels', 'schedules', 'operators', 'company-fares', 'contacts'],
+            'নৌরুট ও ঘাট' => ['routes', 'ghats', 'river-ports', 'speedboat-routes', 'contacts'],
+            'লঞ্চ ও সময়সূচি' => ['vessels', 'schedules', 'operators', 'company-fares'],
             'হেডার ও ফুটার' => ['header-menu', 'footer-menus', 'footer-items', 'footer-settings'],
             'অন্যান্য' => ['reports', 'users'],
         ];
@@ -273,16 +273,17 @@ class Resources
                 'title' => 'লঞ্চ/নৌযান',
                 'singular' => 'লঞ্চ',
                 'intro' => 'প্রতিটি লঞ্চের প্রচ্ছদ ছবি ও একাধিক ছবি (গ্যালারি) যোগ, পরিবর্তন ও মুছে ফেলা যাবে।',
-                'with' => ['operator', 'images'],
+                'with' => ['operator', 'images', 'contacts'],
                 'withCount' => ['schedules', 'images'],
                 'order' => ['name_bn', 'asc'],
-                'search' => ['name_bn', 'name_en', 'registration_no'],
+                'search' => ['name_bn', 'name_en', 'registration_no', 'contacts.phone'],
                 'filter' => ['name' => 'vessel_type', 'label' => 'ধরন', 'options' => config('launch.vessel_types')],
                 'columns' => [
                     'cover_image' => ['label' => 'ছবি', 'type' => 'thumb'],
                     'name_bn' => 'নাম',
                     'operator.name_bn' => 'মালিক/কোম্পানি',
                     'vessel_type' => ['label' => 'ধরন', 'type' => 'map', 'map' => config('launch.vessel_types')],
+                    'contacts' => ['label' => 'যোগাযোগ নম্বর', 'type' => 'list', 'attr' => 'phone'],
                     'images_count' => ['label' => 'গ্যালারি', 'type' => 'num'],
                     'schedules_count' => ['label' => 'ট্রিপ', 'type' => 'num'],
                     'is_active' => ['label' => 'সক্রিয়', 'type' => 'bool'],
@@ -299,6 +300,9 @@ class Resources
                         ['name' => 'fareClasses', 'label' => 'এই লঞ্চে যেসব শ্রেণি আছে', 'type' => 'belongsToMany', 'model' => FareClass::class, 'display' => 'name_bn', 'order' => 'sort'],
                         ['name' => 'description', 'label' => 'বিবরণ', 'type' => 'textarea', 'rules' => 'nullable|string'],
                         ['name' => 'is_active', 'label' => 'সক্রিয়', 'type' => 'checkbox', 'default' => true],
+                    ],
+                    'যোগাযোগ নম্বর' => [
+                        ['name' => 'contacts', 'label' => 'এই লঞ্চের মোবাইল/ফোন নম্বর', 'type' => 'contacts'],
                     ],
                     'ছবি' => [
                         ['name' => 'cover_image', 'label' => 'প্রচ্ছদ ছবি', 'type' => 'image', 'accept' => 'image/*', 'rules' => 'nullable|image|max:5120', 'dir' => 'vessels'],
@@ -398,11 +402,12 @@ class Resources
 
             'contacts' => [
                 'model' => Contact::class,
-                'title' => 'যোগাযোগ নম্বর',
+                'title' => 'ঘাট ও বন্দরের নম্বর',
                 'singular' => 'যোগাযোগ নম্বর',
-                'intro' => 'ঘাট, নদী বন্দর, লঞ্চ বা কোম্পানির যেকোনো একটির সাথে নম্বর যুক্ত করুন।',
-                'with' => ['ghat', 'riverPort', 'vessel', 'operator'],
-                'search' => ['phone', 'label', 'person', 'vessel.name_bn', 'ghat.name_bn'],
+                'intro' => 'ঘাট, নদী বন্দর বা কোম্পানির নম্বর। লঞ্চের নম্বর "লঞ্চ/নৌযান" পাতায় সংশ্লিষ্ট লঞ্চের ভেতরে যোগ ও পরিবর্তন করুন।',
+                'scope' => ['vessel_id' => null],
+                'with' => ['ghat', 'riverPort', 'operator'],
+                'search' => ['phone', 'label', 'person', 'ghat.name_bn'],
                 'columns' => [
                     'owner_label' => 'কার নম্বর',
                     'label' => 'ধরন',
@@ -414,7 +419,6 @@ class Resources
                     ['name' => 'phone', 'label' => 'মোবাইল/ফোন নম্বর', 'type' => 'text', 'rules' => 'required|string|max:60'],
                     ['name' => 'label', 'label' => 'ধরন', 'type' => 'text', 'rules' => 'nullable|string|max:120', 'help' => 'কাউন্টার, সুপারভাইজার, ম্যানেজার, কেবিন বুকিং …'],
                     ['name' => 'person', 'label' => 'ব্যক্তির নাম', 'type' => 'text', 'rules' => 'nullable|string|max:120'],
-                    ['name' => 'vessel_id', 'label' => 'লঞ্চ', 'type' => 'belongsTo', 'model' => Vessel::class, 'display' => 'name_bn', 'order' => 'name_bn', 'rules' => 'nullable|exists:vessels,id'],
                     ['name' => 'ghat_id', 'label' => 'ঘাট', 'type' => 'belongsTo', 'model' => Ghat::class, 'display' => 'label', 'order' => 'name_bn', 'rules' => 'nullable|exists:ghats,id'],
                     ['name' => 'river_port_id', 'label' => 'নদী বন্দর', 'type' => 'belongsTo', 'model' => RiverPort::class, 'display' => 'name_bn', 'rules' => 'nullable|exists:river_ports,id'],
                     ['name' => 'operator_id', 'label' => 'কোম্পানি', 'type' => 'belongsTo', 'model' => Operator::class, 'display' => 'name_bn', 'rules' => 'nullable|exists:operators,id'],

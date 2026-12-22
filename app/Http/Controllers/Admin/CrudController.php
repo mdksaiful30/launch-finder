@@ -238,6 +238,15 @@ class CrudController extends Controller
                 $rules['gallery_caption.*'] = 'nullable|string|max:255';
                 $rules['gallery_delete'] = 'nullable|array';
             }
+            if ($field['type'] === 'contacts') {
+                $rules['contacts_present'] = 'nullable';
+                $rules['contacts'] = 'nullable|array|max:30';
+                $rules['contacts.*.id'] = 'nullable|integer';
+                $rules['contacts.*.phone'] = 'required|string|max:60';
+                $rules['contacts.*.label'] = 'nullable|string|max:120';
+                $rules['contacts.*.person'] = 'nullable|string|max:120';
+                $rules['contacts.*.is_primary'] = 'nullable|boolean';
+            }
             if ($field['type'] === 'stops') {
                 $rules['stops'] = 'required|array|min:2';
                 $rules['stops.*.ghat_id'] = 'required|integer|exists:ghats,id|distinct';
@@ -290,6 +299,7 @@ class CrudController extends Controller
                     case 'belongsToMany':
                     case 'gallery':
                     case 'stops':
+                    case 'contacts':
                         $after[] = $field;
                         break;
                     default:
@@ -319,6 +329,11 @@ class CrudController extends Controller
                 if ($field['type'] === 'gallery' && $item instanceof Vessel) {
                     $this->saveGallery($request, $item);
                 }
+                // The marker is only sent when the editor actually rendered, so a page
+                // without JavaScript can never wipe the saved numbers.
+                if ($field['type'] === 'contacts' && $item instanceof Vessel && $request->has('contacts_present')) {
+                    $this->saveContacts($item, $data['contacts'] ?? []);
+                }
                 if ($field['type'] === 'stops' && $item instanceof WaterRoute) {
                     $item->stops()->delete();
                     foreach (array_values($data['stops']) as $seq => $s) {
@@ -333,6 +348,22 @@ class CrudController extends Controller
                 }
             }
         });
+    }
+
+    /** Add, update and delete the phone numbers edited on the launch form. */
+    protected function saveContacts(Vessel $vessel, array $rows): void
+    {
+        $existing = $vessel->contacts()->get()->keyBy('id');
+        foreach ($rows as $row) {
+            $contact = $existing->pull((int) ($row['id'] ?? 0)) ?? $vessel->contacts()->make();
+            $contact->fill([
+                'phone' => $row['phone'],
+                'label' => $row['label'] ?? null,
+                'person' => $row['person'] ?? null,
+                'is_primary' => ! empty($row['is_primary']),
+            ])->save();
+        }
+        $existing->each->delete();
     }
 
     protected function saveGallery(Request $request, Vessel $vessel): void
@@ -383,6 +414,6 @@ class CrudController extends Controller
             $names[$field['name']] = $field['label'];
         }
 
-        return $names + ['stops.*.ghat_id' => 'ঘাট', 'stops.*.km' => 'দূরত্ব', 'gallery_new.*' => 'ছবি'];
+        return $names + ['stops.*.ghat_id' => 'ঘাট', 'stops.*.km' => 'দূরত্ব', 'gallery_new.*' => 'ছবি', 'contacts.*.phone' => 'যোগাযোগ নম্বর'];
     }
 }

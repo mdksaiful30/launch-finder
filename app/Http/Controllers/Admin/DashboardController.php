@@ -25,7 +25,7 @@ class DashboardController extends Controller
             ['label' => 'লঞ্চ/নৌযান', 'value' => Vessel::count(), 'slug' => 'vessels'],
             ['label' => 'সময়সূচি (ট্রিপ)', 'value' => Schedule::count(), 'slug' => 'schedules'],
             ['label' => 'স্পিডবোট রুট', 'value' => SpeedboatRoute::count(), 'slug' => 'speedboat-routes'],
-            ['label' => 'যোগাযোগ নম্বর', 'value' => Contact::count(), 'slug' => 'contacts'],
+            ['label' => 'লঞ্চের যোগাযোগ নম্বর', 'value' => Contact::whereNotNull('vessel_id')->count(), 'slug' => 'vessels'],
             ['label' => 'কোম্পানির ভাড়া', 'value' => CompanyFare::count(), 'slug' => 'company-fares'],
             ['label' => 'নতুন অভিযোগ', 'value' => Report::where('status', 'new')->count(), 'slug' => 'reports'],
         ];
