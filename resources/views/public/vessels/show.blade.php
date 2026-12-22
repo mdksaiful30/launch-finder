@@ -84,16 +84,32 @@
                 @if ($vessel->operator?->phone)<p class="mt-2 text-sm">কোম্পানি: <a class="font-semibold" href="tel:{{ preg_replace('/[^0-9+]/', '', en_digits($vessel->operator->phone)) }}">{{ $vessel->operator->phone }}</a></p>@endif
                 @if ($vessel->operator?->website)<p class="mt-1 text-sm"><a class="text-buoy-600 underline" href="{{ $vessel->operator->website }}" target="_blank" rel="noopener">অনলাইন বুকিং/ওয়েবসাইট</a></p>@endif
             </div>
-            <div class="lf-card p-4 text-sm">
-                <h2 class="mb-3 font-bold">তথ্য</h2>
-                <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
-                    @if ($vessel->registration_no)<dt class="text-deep-500">নিবন্ধন</dt><dd>{{ $vessel->registration_no }}</dd>@endif
-                    @if ($vessel->decks)<dt class="text-deep-500">তলা</dt><dd>{{ bn($vessel->decks) }}</dd>@endif
-                    @if ($vessel->capacity)<dt class="text-deep-500">ধারণক্ষমতা</dt><dd>{{ bn($vessel->capacity) }} জন</dd>@endif
-                    @if ($vessel->fareClasses->isNotEmpty())<dt class="text-deep-500">শ্রেণি</dt><dd class="flex flex-wrap gap-1">@foreach ($vessel->fareClasses as $c)<span class="{{ $c->is_ac ? 'lf-badge-ac' : 'lf-badge-nonac' }}">{{ $c->name_bn }}</span>@endforeach</dd>@endif
-                </dl>
-                @if ($vessel->description)<p class="mt-3 whitespace-pre-line text-deep-700">{{ $vessel->description }}</p>@endif
-            </div>
+            @php
+                $operator = $vessel->operator;
+                $facts = array_filter([
+                    'মালিক/কোম্পানি' => $operator?->name_bn,
+                    'কোম্পানির ঠিকানা' => $operator?->address,
+                    'ইমেইল' => $operator?->email,
+                    'নিবন্ধন নম্বর' => $vessel->registration_no,
+                    'তলা/ডেক সংখ্যা' => $vessel->decks ? bn($vessel->decks) : null,
+                    'যাত্রী ধারণক্ষমতা' => $vessel->capacity ? bn($vessel->capacity).' জন' : null,
+                ], fn ($value) => filled($value));
+            @endphp
+            @if ($facts || $vessel->fareClasses->isNotEmpty() || filled($vessel->description))
+                <div class="lf-card p-4 text-sm">
+                    <h2 class="mb-3 font-bold">তথ্য</h2>
+                    <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
+                        @foreach ($facts as $label => $value)
+                            <dt class="text-deep-500">{{ $label }}</dt><dd class="break-words">{{ $value }}</dd>
+                        @endforeach
+                        @if ($vessel->fareClasses->isNotEmpty())<dt class="text-deep-500">শ্রেণি</dt><dd class="flex flex-wrap gap-1">@foreach ($vessel->fareClasses as $c)<span class="{{ $c->is_ac ? 'lf-badge-ac' : 'lf-badge-nonac' }}">{{ $c->name_bn }}</span>@endforeach</dd>@endif
+                    </dl>
+                    @if (filled($vessel->description))
+                        <h3 class="mt-4 mb-1 text-deep-500">বিবরণ</h3>
+                        <p class="whitespace-pre-line break-words text-deep-700">{{ $vessel->description }}</p>
+                    @endif
+                </div>
+            @endif
         </aside>
     </div>
 @endsection
