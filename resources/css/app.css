@@ -6,16 +6,21 @@
 /*
  |───────────────────────────────────────────────────────────────────
  | Theme tokens — change fonts and colours here only.
- |   --font-sans     : body text
- |   --font-display  : headings
+ |   --font-sans     : body text, menus, forms, tables
+ |                     (Inter for English letters and digits, Noto Sans Bengali for Bangla)
+ |   --font-display  : headings h1–h4 and section titles
+ |                     (Inter for English, Noto Serif Bengali for Bangla)
+ |   --font-serif    : Noto Serif Bengali, for the Tailwind class "font-serif"
+ |   Font files are loaded in layouts/app.blade.php and layouts/admin.blade.php.
  |   deep-*          : main colour (river)
  |   buoy-*          : accent colour
  |   sand-*          : page backgrounds
  |───────────────────────────────────────────────────────────────────
 */
 @theme {
-    --font-sans: "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
-    --font-display: "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
+    --font-sans: "Inter", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Inter", "Noto Serif Bengali", "Noto Sans Bengali", ui-serif, Georgia, serif;
+    --font-serif: "Noto Serif Bengali", ui-serif, Georgia, serif;
 
     --color-deep-50: #eef6f7;
     --color-deep-100: #d4e9ec;
@@ -77,7 +82,7 @@
 @utility lf-num { @apply text-right tabular-nums whitespace-nowrap; }
 
 @utility lf-section-title {
-    @apply mb-3 flex items-center gap-2 text-lg font-bold text-deep-900;
+    @apply mb-3 flex items-center gap-2 font-display text-lg font-bold text-deep-900;
     &::before { content: ""; @apply inline-block h-5 w-1.5 rounded-sm bg-buoy-500; }
 }
 
