@@ -70,7 +70,7 @@
         </aside>
     </form>
 
-    @if ($item->exists)
+    @if ($item->exists && ($r['deletable'] ?? true) !== false)
         <form method="POST" action="{{ route('admin.crud.destroy', [$r['slug'], $item->id]) }}" class="mt-6" x-data>
             @csrf @method('DELETE')
             <button type="button" class="text-sm font-semibold text-red-700 hover:underline" @click="$store.confirm.ask($el.closest('form'), @js($r['singular']))">এই {{ $r['singular'] }} মুছে ফেলুন</button>

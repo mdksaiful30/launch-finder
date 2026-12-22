@@ -7,7 +7,10 @@ use App\Models\Contact;
 use App\Models\FareClass;
 use App\Models\FareOverride;
 use App\Models\FareRate;
+use App\Models\FooterMenu;
+use App\Models\FooterSetting;
 use App\Models\Ghat;
+use App\Models\MenuItem;
 use App\Models\Operator;
 use App\Models\Report;
 use App\Models\RiverPort;
@@ -32,6 +35,7 @@ class Resources
             'ভাড়া নিয়ন্ত্রণ' => ['fare-rates', 'fare-classes', 'fare-overrides'],
             'নৌরুট ও ঘাট' => ['routes', 'ghats', 'river-ports', 'speedboat-routes'],
             'লঞ্চ ও সময়সূচি' => ['vessels', 'schedules', 'operators', 'company-fares', 'contacts'],
+            'হেডার ও ফুটার' => ['header-menu', 'footer-menus', 'footer-items', 'footer-settings'],
             'অন্যান্য' => ['reports', 'users'],
         ];
     }
@@ -423,6 +427,86 @@ class Resources
             ],
 
             // ───────────────────────── অন্যান্য ─────────────────────────
+            // ───────────────────────── হেডার ও ফুটার ─────────────────────────
+            'header-menu' => [
+                'model' => MenuItem::class,
+                'scope' => ['location' => 'header'],
+                'title' => 'হেডার মেনু',
+                'singular' => 'হেডার মেনু আইটেম',
+                'intro' => 'পাবলিক সাইটের উপরের মেনু। "ক্রম" যত ছোট, আইটেমটি তত আগে দেখাবে।',
+                'order' => ['sort', 'asc'],
+                'search' => ['label', 'url'],
+                'columns' => [
+                    'label' => 'নাম',
+                    'url' => 'লিংক',
+                    'sort' => 'ক্রম',
+                    'is_active' => ['label' => 'দেখাবে', 'type' => 'bool'],
+                ],
+                'fields' => static::menuItemFields(),
+            ],
+
+            'footer-menus' => [
+                'model' => FooterMenu::class,
+                'title' => 'ফুটার মেনু (কলাম)',
+                'singular' => 'ফুটার মেনু',
+                'intro' => 'ফুটারের প্রতিটি মেনু একটি আলাদা কলাম। মেনু মুছলে তার সব লিংকও মুছে যাবে।',
+                'withCount' => ['items'],
+                'order' => ['sort', 'asc'],
+                'search' => ['title'],
+                'columns' => [
+                    'title' => 'শিরোনাম',
+                    'items_count' => ['label' => 'লিংক', 'type' => 'num'],
+                    'sort' => 'ক্রম',
+                    'is_active' => ['label' => 'দেখাবে', 'type' => 'bool'],
+                ],
+                'fields' => [
+                    ['name' => 'title', 'label' => 'মেনুর শিরোনাম', 'type' => 'text', 'rules' => 'required|string|max:100'],
+                    ['name' => 'sort', 'label' => 'ক্রম', 'type' => 'number', 'rules' => 'required|integer|min:0', 'default' => 10],
+                    ['name' => 'is_active', 'label' => 'সাইটে দেখাবে', 'type' => 'checkbox', 'default' => true],
+                ],
+            ],
+
+            'footer-items' => [
+                'model' => MenuItem::class,
+                'scope' => ['location' => 'footer'],
+                'title' => 'ফুটার লিংক',
+                'singular' => 'ফুটার লিংক',
+                'with' => ['footerMenu'],
+                'order' => ['sort', 'asc'],
+                'search' => ['label', 'url', 'footerMenu.title'],
+                'columns' => [
+                    'label' => 'নাম',
+                    'footerMenu.title' => 'কোন মেনুতে (খালি = নিচের সারি)',
+                    'url' => 'লিংক',
+                    'sort' => 'ক্রম',
+                    'is_active' => ['label' => 'দেখাবে', 'type' => 'bool'],
+                ],
+                'fields' => array_merge([
+                    ['name' => 'footer_menu_id', 'label' => 'কোন ফুটার মেনুতে', 'type' => 'belongsTo', 'model' => FooterMenu::class, 'display' => 'title', 'order' => 'sort', 'rules' => 'nullable|exists:footer_menus,id', 'help' => 'খালি রাখলে কপিরাইটের সাথে নিচের সারিতে দেখাবে'],
+                ], static::menuItemFields()),
+            ],
+
+            'footer-settings' => [
+                'model' => FooterSetting::class,
+                'title' => 'কপিরাইট ও ফুটার লেখা',
+                'singular' => 'ফুটার সেটিংস',
+                'creatable' => false,
+                'deletable' => false,
+                'columns' => [
+                    'copyright' => 'কপিরাইট লেখা',
+                    'report_title' => 'অভিযোগ অংশের শিরোনাম',
+                    'show_report' => ['label' => 'অভিযোগ অংশ', 'type' => 'bool'],
+                ],
+                'fields' => [
+                    ['name' => 'copyright', 'label' => 'কপিরাইট লেখা', 'type' => 'text', 'rules' => 'nullable|string|max:255', 'help' => '{year} লিখলে চলতি সাল, {site} লিখলে সাইটের নাম বসবে'],
+                    ['name' => 'about', 'label' => 'পরিচিতি (লোগোর নিচের লেখা)', 'type' => 'textarea', 'rules' => 'nullable|string|max:2000'],
+                    ['name' => 'show_report', 'label' => 'অভিযোগ/তথ্য জানান অংশ দেখাবে', 'type' => 'checkbox'],
+                    ['name' => 'report_title', 'label' => 'অভিযোগ অংশের শিরোনাম', 'type' => 'text', 'rules' => 'nullable|string|max:150'],
+                    ['name' => 'report_button', 'label' => 'বাটনের লেখা', 'type' => 'text', 'rules' => 'nullable|string|max:60'],
+                    ['name' => 'report_text', 'label' => 'অভিযোগ অংশের লেখা', 'type' => 'textarea', 'rules' => 'nullable|string|max:1000'],
+                ],
+            ],
+
             'reports' => [
                 'model' => Report::class,
                 'title' => 'জনগণের অভিযোগ/সংশোধনী',
@@ -468,6 +552,17 @@ class Resources
                     ['name' => 'is_admin', 'label' => 'অ্যাডমিন অধিকার', 'type' => 'checkbox', 'default' => true],
                 ],
             ],
+        ];
+    }
+
+    protected static function menuItemFields(): array
+    {
+        return [
+            ['name' => 'label', 'label' => 'মেনুর নাম', 'type' => 'text', 'rules' => 'required|string|max:100'],
+            ['name' => 'url', 'label' => 'লিংক', 'type' => 'text', 'rules' => 'required|string|max:255|starts_with:/,http://,https://,tel:,mailto:,#', 'help' => 'সাইটের পাতা: / , /routes , /launches , /speedboats , /fares — অথবা https:// দিয়ে বাইরের লিংক'],
+            ['name' => 'sort', 'label' => 'ক্রম', 'type' => 'number', 'rules' => 'required|integer|min:0', 'default' => 10],
+            ['name' => 'new_tab', 'label' => 'নতুন ট্যাবে খুলবে', 'type' => 'checkbox'],
+            ['name' => 'is_active', 'label' => 'সাইটে দেখাবে', 'type' => 'checkbox', 'default' => true],
         ];
     }
 

@@ -34,11 +34,22 @@ class CrudController extends Controller
         return $resource;
     }
 
-    protected function query(array $r): Builder
+    /** Resources sharing one table (header / footer links) only reach their own rows. */
+    protected function scoped(array $r): Builder
     {
         /** @var Model $model */
         $model = new $r['model'];
         $q = $model->newQuery();
+        foreach ($r['scope'] ?? [] as $column => $value) {
+            $q->where($column, $value);
+        }
+
+        return $q;
+    }
+
+    protected function query(array $r): Builder
+    {
+        $q = $this->scoped($r);
         if (! empty($r['with'])) {
             $q->with($r['with']);
         }
@@ -104,7 +115,11 @@ class CrudController extends Controller
     public function store(Request $request, string $slug): RedirectResponse
     {
         $r = $this->resource($slug);
+        abort_if(($r['creatable'] ?? true) === false, 404);
         $item = new $r['model'];
+        foreach ($r['scope'] ?? [] as $column => $value) {
+            $item->{$column} = $value;
+        }
         $this->save($request, $r, $item);
 
         return redirect()->route('admin.crud.edit', [$slug, $item->getKey()])
@@ -122,7 +137,7 @@ class CrudController extends Controller
     public function update(Request $request, string $slug, int $id): RedirectResponse
     {
         $r = $this->resource($slug);
-        $item = ($r['model'])::findOrFail($id);
+        $item = $this->scoped($r)->findOrFail($id);
         $this->save($request, $r, $item);
 
         return redirect()->route('admin.crud.edit', [$slug, $id])->with('status', 'পরিবর্তন সংরক্ষণ করা হয়েছে।');
@@ -131,7 +146,8 @@ class CrudController extends Controller
     public function destroy(Request $request, string $slug, int $id): RedirectResponse
     {
         $r = $this->resource($slug);
-        $item = ($r['model'])::findOrFail($id);
+        abort_if(($r['deletable'] ?? true) === false, 403);
+        $item = $this->scoped($r)->findOrFail($id);
 
         if ($slug === 'users' && $item->is($request->user())) {
             return back()->with('error', 'নিজের অ্যাকাউন্ট মুছে ফেলা যাবে না।');

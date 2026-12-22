@@ -18,9 +18,6 @@
     @stack('head')
 </head>
 <body class="flex min-h-screen flex-col">
-    @php
-        $nav = ['home' => 'অনুসন্ধান', 'routes.index' => 'নৌরুট', 'vessels.index' => 'লঞ্চ', 'speedboats.index' => 'স্পিডবোট', 'fares' => 'ভাড়ার চার্ট'];
-    @endphp
     <div class="lf-rainbow h-1"></div>
     <header class="bg-deep-900 text-white" x-data="{ menu: false }">
         <div class="lf-container flex items-center justify-between gap-4 py-3">
@@ -35,15 +32,15 @@
                 <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             </button>
             <nav class="hidden items-center gap-1 text-sm md:flex">
-                @foreach ($nav as $name => $label)
-                    <a href="{{ route($name) }}" @class(['rounded px-3 py-2 font-medium hover:bg-deep-800', 'bg-deep-800 text-buoy-200' => request()->routeIs($name.'*') || ($name === 'home' && request()->routeIs('search'))])>{{ $label }}</a>
+                @foreach ($headerMenu as $link)
+                    <a href="{{ $link->href }}" @if ($link->new_tab) target="_blank" rel="noopener" @endif @class(['rounded px-3 py-2 font-medium hover:bg-deep-800', 'bg-deep-800 text-buoy-200' => $link->is_current])>{{ $link->label }}</a>
                 @endforeach
             </nav>
         </div>
         <nav x-cloak x-show="menu" class="border-t border-deep-800 md:hidden">
             <div class="lf-container flex flex-col py-2 text-sm">
-                @foreach ($nav as $name => $label)
-                    <a href="{{ route($name) }}" class="rounded px-2 py-2 hover:bg-deep-800">{{ $label }}</a>
+                @foreach ($headerMenu as $link)
+                    <a href="{{ $link->href }}" @if ($link->new_tab) target="_blank" rel="noopener" @endif class="rounded px-2 py-2 hover:bg-deep-800">{{ $link->label }}</a>
                 @endforeach
             </div>
         </nav>
@@ -71,27 +68,39 @@
     </main>
 
     <footer class="mt-12 bg-deep-950 text-deep-200" x-data="{ report: false }">
-        <div class="lf-container grid gap-8 py-10 text-sm md:grid-cols-3">
+        <div class="lf-container grid gap-8 py-10 text-sm" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr))">
             <div>
                 <div class="mb-2 flex items-center gap-2 text-white"><x-logo class="h-6 w-6 text-buoy-400" /><span class="font-bold">{{ config('launch.site_name') }}</span></div>
-                <p class="leading-relaxed">সরকার নির্ধারিত ভাড়া বিআইডব্লিউটিএ-র ঘাটভিত্তিক যাত্রীভাড়ার তালিকা ও নৌপরিবহন মন্ত্রণালয়ের সর্বশেষ প্রজ্ঞাপন থেকে হিসাব করা। যাত্রার আগে ঘাট/কাউন্টারে সময়সূচি নিশ্চিত হয়ে নিন।</p>
+                <p class="leading-relaxed" style="white-space: pre-line">{{ $footer->about }}</p>
             </div>
-            <div>
-                <div class="mb-2 font-semibold text-white">দ্রুত লিংক</div>
-                <ul class="space-y-1">
-                    <li><a class="hover:text-white" href="{{ route('routes.index') }}">সকল নৌরুট</a></li>
-                    <li><a class="hover:text-white" href="{{ route('speedboats.index') }}">স্পিডবোটের ভাড়া</a></li>
-                    <li><a class="hover:text-white" href="{{ route('fares') }}">শ্রেণিভিত্তিক ভাড়ার চার্ট ও ক্যালকুলেটর</a></li>
-                    <li><a class="hover:text-white" href="{{ route('login') }}">অ্যাডমিন লগইন</a></li>
-                </ul>
-            </div>
-            <div>
-                <div class="mb-2 font-semibold text-white">ভুল তথ্য বা অতিরিক্ত ভাড়া?</div>
-                <p class="mb-3">সময়সূচি, নম্বর বা ভাড়ায় ভুল দেখলে বা সরকার নির্ধারিত ভাড়ার বেশি আদায় হলে আমাদের জানান।</p>
-                <button type="button" class="lf-btn-primary" @click="report = true">তথ্য জানান</button>
-            </div>
+            @foreach ($footerMenus as $menu)
+                <div>
+                    <div class="mb-2 font-semibold text-white">{{ $menu->title }}</div>
+                    <ul class="space-y-1">
+                        @foreach ($menu->items as $link)
+                            <li><a class="hover:text-white" href="{{ $link->href }}" @if ($link->new_tab) target="_blank" rel="noopener" @endif>{{ $link->label }}</a></li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endforeach
+            @if ($footer->show_report)
+                <div>
+                    <div class="mb-2 font-semibold text-white">{{ $footer->report_title }}</div>
+                    <p class="mb-3" style="white-space: pre-line">{{ $footer->report_text }}</p>
+                    <button type="button" class="lf-btn-primary" @click="report = true">{{ $footer->report_button ?: 'তথ্য জানান' }}</button>
+                </div>
+            @endif
         </div>
-        <div class="border-t border-deep-900 py-3 text-center text-xs text-deep-400">© {{ bn(date('Y')) }} {{ config('launch.site_name') }}</div>
+        <div class="border-t border-deep-900 py-3 text-center text-xs text-deep-400">
+            @if ($bottomLinks->isNotEmpty())
+                <div class="mb-1 flex flex-wrap justify-center gap-x-4 gap-y-1">
+                    @foreach ($bottomLinks as $link)
+                        <a class="hover:text-white" href="{{ $link->href }}" @if ($link->new_tab) target="_blank" rel="noopener" @endif>{{ $link->label }}</a>
+                    @endforeach
+                </div>
+            @endif
+            {{ $footer->copyright_line }}
+        </div>
 
         {{-- report dialog --}}
         <div x-cloak x-show="report" x-transition.opacity class="fixed inset-0 z-50 flex items-center justify-center bg-deep-950/70 p-4" @keydown.escape.window="report = false">

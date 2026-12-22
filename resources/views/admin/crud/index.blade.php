@@ -50,11 +50,13 @@
                                 <form method="POST" action="{{ route('admin.fare-rates.activate', $item->id) }}" class="inline">@csrf<button class="lf-btn-ghost lf-btn-sm">সক্রিয় করুন</button></form>
                             @endif
                             <a href="{{ route('admin.crud.edit', [$r['slug'], $item->id]) }}" class="lf-btn-ghost lf-btn-sm">সম্পাদনা</a>
+                            @if (($r['deletable'] ?? true) !== false)
                             <form method="POST" action="{{ route('admin.crud.destroy', [$r['slug'], $item->id]) }}" class="inline" x-data>
                                 @csrf @method('DELETE')
                                 <button type="button" class="lf-btn-sm lf-btn border border-red-200 bg-white text-red-700 hover:bg-red-50"
                                         @click="$store.confirm.ask($el.closest('form'), @js($r['singular'].': '.\Illuminate\Support\Str::limit((string) data_get($item, $labelCol), 60)))">মুছুন</button>
                             </form>
+                            @endif
                         </td>
                     </tr>
                 @empty
