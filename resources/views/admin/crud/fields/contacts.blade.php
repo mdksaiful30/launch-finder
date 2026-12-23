@@ -4,7 +4,7 @@
         : ($item->exists ? $item->contacts()->orderByDesc('is_primary')->orderBy('id')->get(['id', 'phone', 'label', 'person', 'is_primary'])->toArray() : []);
 @endphp
 <div x-data="{ rows: @js($rows).map((r) => ({ ...r, is_primary: !! Number(r.is_primary), key: Math.random() })),
-        add() { this.rows.push({ id: '', phone: '', label: 'কেবিন বুকিং/যোগাযোগ', person: '', is_primary: this.rows.length === 0, key: Math.random() }) } }">
+        add() { this.rows.push({ id: '', phone: '', label: @js($item->exists ? (string) $item->counterName() : ''), person: '', is_primary: this.rows.length === 0, key: Math.random() }) } }">
     <template x-if="true"><input type="hidden" name="contacts_present" value="1"></template>
     <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
         <span class="lf-label mb-0">{{ $field['label'] }}</span>
@@ -17,7 +17,7 @@
                 <input type="hidden" :name="`contacts[${i}][id]`" :value="row.id">
                 <div class="grid gap-3 sm:grid-cols-3">
                     <label class="block"><span class="lf-label">নম্বর</span><input type="text" inputmode="tel" :name="`contacts[${i}][phone]`" x-model="row.phone" class="lf-input" required maxlength="60"></label>
-                    <label class="block"><span class="lf-label">ধরন</span><input type="text" :name="`contacts[${i}][label]`" x-model="row.label" class="lf-input" maxlength="120" placeholder="কাউন্টার, ম্যানেজার …"></label>
+                    <label class="block"><span class="lf-label">বুকিং কাউন্টার</span><input type="text" :name="`contacts[${i}][label]`" x-model="row.label" class="lf-input" maxlength="120" placeholder="যেমন: সদরঘাট কাউন্টার"></label>
                     <label class="block"><span class="lf-label">ব্যক্তির নাম</span><input type="text" :name="`contacts[${i}][person]`" x-model="row.person" class="lf-input" maxlength="120"></label>
                 </div>
                 <div class="mt-3 flex flex-wrap items-center justify-between gap-2">

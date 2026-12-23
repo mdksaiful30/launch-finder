@@ -43,6 +43,23 @@ class Vessel extends Model
         return $this->hasMany(CompanyFare::class);
     }
 
+    /** Default booking counter, named after the departure ghat (ঢাকা when the launch sails from there). */
+    public function counterName(): ?string
+    {
+        $ghats = $this->schedules()->with('fromGhat')->orderBy('departure_time')->orderBy('schedules.id')
+            ->get()->pluck('fromGhat.name_bn')->filter();
+        $ghat = $ghats->contains('ঢাকা') ? 'ঢাকা' : $ghats->first();
+
+        return $ghat ? $ghat.' কাউন্টার' : null;
+    }
+
+    /** Replaces the old generic contact label with each launch's counter name (blank without a schedule). */
+    public static function applyCounterNames(): void
+    {
+        static::query()->whereHas('contacts', fn ($q) => $q->where('label', 'কেবিন বুকিং/যোগাযোগ'))->get()
+            ->each(fn (self $v) => $v->contacts()->where('label', 'কেবিন বুকিং/যোগাযোগ')->update(['label' => $v->counterName()]));
+    }
+
     public function getCoverUrlAttribute(): ?string
     {
         $path = $this->cover_image ?: $this->images->first()?->path;

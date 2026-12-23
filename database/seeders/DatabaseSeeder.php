@@ -13,5 +13,6 @@ class DatabaseSeeder extends Seeder
             FareSeeder::class,
             NetworkSeeder::class,
         ]);
+        \App\Models\Vessel::applyCounterNames();
     }
 }
