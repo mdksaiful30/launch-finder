@@ -18,34 +18,39 @@
     <div class="lf-container mt-8 space-y-10">
         <section>
             <h2 class="lf-section-title">{{ $route->stops->first()?->ghat?->name_bn }} থেকে প্রতিটি ঘাটের শ্রেণিভিত্তিক সরকারি ভাড়া (টাকা)</h2>
-            <div class="lf-card overflow-x-auto">
-                <table class="lf-table lf-sticky">
-                    <thead>
-                        <tr>
-                            <th rowspan="2">ঘাট</th>
-                            <th rowspan="2" class="lf-num">দূরত্ব (কি.মি.)</th>
+            {{-- One collapsible panel per ghat, so no sideways scrolling on any screen --}}
+            <div class="space-y-3">
+                @forelse ($rows as $row)
+                    <details class="lf-card group" @if ($loop->first) open @endif>
+                        <summary class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 [&::-webkit-details-marker]:hidden">
+                            <span class="flex items-center gap-3">
+                                <span class="text-buoy-600 transition-transform group-open:rotate-90" aria-hidden="true">▶</span>
+                                <span class="font-bold text-deep-900">{{ $row['stop']->ghat->name_bn }}</span>
+                                <span class="text-sm text-deep-500">{{ bn_km($row['stop']->km_from_origin) }} কি.মি.</span>
+                            </span>
+                            @if (isset($row['fare']['classes']['DECK']['fare']))
+                                <span class="text-sm text-deep-500">ডেক <strong class="text-base text-deep-900">৳{{ bn_money($row['fare']['classes']['DECK']['fare']) }}</strong></span>
+                            @endif
+                        </summary>
+                        <div class="grid items-start gap-3 border-t border-sand-100 p-3 md:grid-cols-2 lg:grid-cols-3">
                             @foreach ($classes->groupBy('group_bn') as $group => $items)
-                                <th colspan="{{ $items->count() }}" class="border-l border-deep-200 text-center">{{ $group }}</th>
+                                <div class="rounded-md border border-deep-100">
+                                    <h3 class="border-b border-deep-100 bg-deep-50 px-3 py-1.5 text-sm font-bold text-deep-800">{{ $group }}</h3>
+                                    <ul class="divide-y divide-sand-100">
+                                        @foreach ($items as $c)
+                                            <li class="flex items-center justify-between gap-3 px-3 py-2">
+                                                <span class="min-w-0 text-sm">{{ $c->name_bn }}<span class="block text-xs text-deep-500">{{ $c->is_ac ? 'এসি' : 'নন-এসি' }} · {{ $c->unit_label }}</span></span>
+                                                <span class="shrink-0 font-bold tabular-nums text-deep-900">{{ isset($row['fare']['classes'][$c->code]['fare']) ? '৳'.bn_money($row['fare']['classes'][$c->code]['fare']) : '—' }}</span>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                </div>
                             @endforeach
-                        </tr>
-                        <tr>
-                            @foreach ($classes as $c)
-                                <th class="lf-num border-l border-deep-100 text-xs font-medium">{{ $c->name_bn }}<div class="font-normal text-deep-500">{{ $c->is_ac ? 'এসি' : 'নন-এসি' }} · {{ $c->unit_label }}</div></th>
-                            @endforeach
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($rows as $row)
-                            <tr>
-                                <td class="whitespace-nowrap font-medium">{{ $row['stop']->ghat->name_bn }}</td>
-                                <td class="lf-num">{{ bn_km($row['stop']->km_from_origin) }}</td>
-                                @foreach ($classes as $c)
-                                    <td @class(['lf-num border-l border-sand-100', 'font-bold text-deep-900' => $c->code === 'DECK'])>{{ $row['fare'] ? bn_money($row['fare']['classes'][$c->code]['fare'] ?? null) : '—' }}</td>
-                                @endforeach
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                        </div>
+                    </details>
+                @empty
+                    <div class="lf-card p-4 text-sm text-deep-500">এই রুটে কোনো ঘাট যুক্ত হয়নি।</div>
+                @endforelse
             </div>
             <p class="mt-2 text-xs text-deep-500">মধ্যবর্তী দুই ঘাটের ভাড়া জানতে নিচের ক্যালকুলেটর ব্যবহার করুন অথবা হোম পেজে উৎস-গন্তব্য বেছে খুঁজুন।</p>
         </section>

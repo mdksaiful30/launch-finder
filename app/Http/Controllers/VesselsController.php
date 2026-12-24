@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Vessel;
+use App\Services\FareCalculator;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -21,7 +22,7 @@ class VesselsController extends Controller
         ]);
     }
 
-    public function show(Vessel $vessel): View
+    public function show(Vessel $vessel, FareCalculator $calc): View
     {
         abort_unless($vessel->is_active, 404);
         $vessel->load([
@@ -30,6 +31,20 @@ class VesselsController extends Controller
             'companyFares' => fn ($q) => $q->where('is_published', true)->with('route', 'fareClass'),
         ]);
 
-        return view('public.vessels.show', ['vessel' => $vessel]);
+        // Government fare for each ghat pair this launch sails; the fare is the same in both directions.
+        $fareBlocks = $vessel->schedules
+            ->unique(fn ($s) => $s->water_route_id.':'.min($s->from_ghat_id, $s->to_ghat_id).'-'.max($s->from_ghat_id, $s->to_ghat_id))
+            ->map(fn ($s) => [
+                'label' => $s->fromGhat?->name_bn.' ⇄ '.$s->toGhat?->name_bn,
+                'fare' => $calc->between($s->route, $s->from_ghat_id, $s->to_ghat_id),
+            ])
+            ->filter(fn ($b) => $b['fare'])
+            ->values();
+
+        return view('public.vessels.show', [
+            'vessel' => $vessel,
+            'classes' => $vessel->fareClasses->sortBy('sort')->values(),
+            'fareBlocks' => $fareBlocks,
+        ]);
     }
 }

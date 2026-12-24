@@ -95,15 +95,34 @@
                     'যাত্রী ধারণক্ষমতা' => $vessel->capacity ? bn($vessel->capacity).' জন' : null,
                 ], fn ($value) => filled($value));
             @endphp
-            @if ($facts || $vessel->fareClasses->isNotEmpty() || filled($vessel->description))
+            @if ($facts || $classes->isNotEmpty() || filled($vessel->description))
                 <div class="lf-card p-4 text-sm">
                     <h2 class="mb-3 font-bold">তথ্য</h2>
                     <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
                         @foreach ($facts as $label => $value)
                             <dt class="text-deep-500">{{ $label }}</dt><dd class="break-words">{{ $value }}</dd>
                         @endforeach
-                        @if ($vessel->fareClasses->isNotEmpty())<dt class="text-deep-500">শ্রেণি</dt><dd class="flex flex-wrap gap-1">@foreach ($vessel->fareClasses as $c)<span class="{{ $c->is_ac ? 'lf-badge-ac' : 'lf-badge-nonac' }}">{{ $c->name_bn }}</span>@endforeach</dd>@endif
                     </dl>
+                    {{-- Only the classes ticked for this launch in the admin form --}}
+                    @if ($classes->isNotEmpty())
+                        <h3 class="mt-4 mb-1 text-deep-500">শ্রেণি ও সরকারি ভাড়া</h3>
+                        @forelse ($fareBlocks as $block)
+                            <details class="mb-2 rounded-md border border-deep-100" @if ($loop->first) open @endif>
+                                <summary class="cursor-pointer bg-deep-50 px-3 py-1.5 font-bold text-deep-800">{{ $block['label'] }}</summary>
+                                <ul class="divide-y divide-sand-100">
+                                    @foreach ($classes as $c)
+                                        <li class="flex items-center justify-between gap-3 px-3 py-2">
+                                            <span class="min-w-0">{{ $c->name_bn }}<span class="block text-xs text-deep-500">{{ $c->is_ac ? 'এসি' : 'নন-এসি' }} · {{ $c->unit_label }}</span></span>
+                                            <span class="shrink-0 font-bold tabular-nums text-deep-900">{{ isset($block['fare']['classes'][$c->code]['fare']) ? '৳'.bn_money($block['fare']['classes'][$c->code]['fare']) : '—' }}</span>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </details>
+                        @empty
+                            <div class="flex flex-wrap gap-1">@foreach ($classes as $c)<span class="{{ $c->is_ac ? 'lf-badge-ac' : 'lf-badge-nonac' }}">{{ $c->name_bn }}</span>@endforeach</div>
+                            <p class="mt-1 text-xs text-deep-500">এই লঞ্চের সময়সূচি যুক্ত হলে ভাড়া দেখাবে।</p>
+                        @endforelse
+                    @endif
                     @if (filled($vessel->description))
                         <h3 class="mt-4 mb-1 text-deep-500">বিবরণ</h3>
                         <p class="whitespace-pre-line break-words text-deep-700">{{ $vessel->description }}</p>
