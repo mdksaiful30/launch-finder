@@ -91,8 +91,8 @@
                     @if ($classes->isNotEmpty())
                         <h3 class="mt-4 mb-1 text-deep-500">শ্রেণি ও সরকারি ভাড়া</h3>
                         @forelse ($fareBlocks as $block)
-                            <details class="mb-2 rounded-md border border-deep-100" @if ($loop->first) open @endif>
-                                <summary class="cursor-pointer bg-deep-50 px-3 py-1.5 font-bold text-deep-800">{{ $block['label'] }}</summary>
+                            <div class="mb-2 rounded-md border border-deep-100">
+                                <h4 class="bg-deep-50 px-3 py-1.5 font-bold text-deep-800">{{ $block['label'] }}</h4>
                                 <ul class="divide-y divide-sand-100">
                                     @foreach ($classes as $c)
                                         <li class="flex items-center justify-between gap-3 px-3 py-2">
@@ -101,7 +101,7 @@
                                         </li>
                                     @endforeach
                                 </ul>
-                            </details>
+                            </div>
                         @empty
                             <div class="flex flex-wrap gap-1">@foreach ($classes as $c)<span class="{{ $c->is_ac ? 'lf-badge-ac' : 'lf-badge-nonac' }}">{{ $c->name_bn }}</span>@endforeach</div>
                             <p class="mt-1 text-xs text-deep-500">এই লঞ্চের সময়সূচি যুক্ত হলে ভাড়া দেখাবে।</p>
