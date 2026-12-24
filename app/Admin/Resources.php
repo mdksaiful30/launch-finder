@@ -2,7 +2,6 @@
 
 namespace App\Admin;
 
-use App\Models\CompanyFare;
 use App\Models\Contact;
 use App\Models\FareClass;
 use App\Models\FareOverride;
@@ -34,7 +33,7 @@ class Resources
         return [
             'ভাড়া নিয়ন্ত্রণ' => ['fare-rates', 'fare-classes', 'fare-overrides'],
             'নৌরুট ও ঘাট' => ['routes', 'ghats', 'river-ports', 'speedboat-routes', 'contacts'],
-            'লঞ্চ ও সময়সূচি' => ['vessels', 'schedules', 'operators', 'company-fares'],
+            'লঞ্চ ও সময়সূচি' => ['vessels', 'schedules', 'operators'],
             'হেডার ও ফুটার' => ['header-menu', 'footer-menus', 'footer-items', 'footer-settings'],
             'অন্যান্য' => ['reports', 'users'],
         ];
@@ -301,6 +300,9 @@ class Resources
                         ['name' => 'description', 'label' => 'বিবরণ', 'type' => 'textarea', 'rules' => 'nullable|string'],
                         ['name' => 'is_active', 'label' => 'সক্রিয়', 'type' => 'checkbox', 'default' => true],
                     ],
+                    'সময়সূচি' => [
+                        ['name' => 'trips', 'label' => 'এই লঞ্চের ট্রিপ ও ছাড়ার সময়', 'type' => 'schedules'],
+                    ],
                     'যোগাযোগ নম্বর' => [
                         ['name' => 'contacts', 'label' => 'এই লঞ্চের মোবাইল/ফোন নম্বর', 'type' => 'contacts'],
                     ],
@@ -366,37 +368,6 @@ class Resources
                     ['name' => 'website', 'label' => 'ওয়েবসাইট', 'type' => 'url', 'rules' => 'nullable|url|max:255'],
                     ['name' => 'address', 'label' => 'ঠিকানা', 'type' => 'text', 'rules' => 'nullable|string|max:255'],
                     ['name' => 'notes', 'label' => 'মন্তব্য', 'type' => 'textarea', 'rules' => 'nullable|string'],
-                ],
-            ],
-
-            'company-fares' => [
-                'model' => CompanyFare::class,
-                'title' => 'কোম্পানির আদায়কৃত ভাড়া',
-                'singular' => 'কোম্পানির ভাড়া',
-                'intro' => 'লঞ্চ কোম্পানি বাস্তবে যে ভাড়া নেয়। সরকারি শ্রেণির সাথে মিলিয়ে দিলে পাবলিক সাইটে সরকারি ভাড়ার পাশে তুলনা দেখাবে।',
-                'with' => ['route', 'vessel', 'fromGhat', 'toGhat', 'fareClass'],
-                'search' => ['label', 'route.name_bn'],
-                'columns' => [
-                    'route.name_bn' => 'রুট',
-                    'fromGhat.name_bn' => 'থেকে',
-                    'toGhat.name_bn' => 'পর্যন্ত',
-                    'label' => 'শ্রেণি (কোম্পানির নাম)',
-                    'amount' => ['label' => 'ভাড়া', 'type' => 'money'],
-                    'vessel.name_bn' => 'লঞ্চ',
-                    'collected_on' => ['label' => 'সংগ্রহের তারিখ', 'type' => 'date'],
-                ],
-                'fields' => [
-                    ['name' => 'water_route_id', 'label' => 'রুট', 'type' => 'belongsTo', 'model' => WaterRoute::class, 'display' => 'label', 'order' => 'code', 'rules' => 'required|exists:water_routes,id'],
-                    ['name' => 'from_ghat_id', 'label' => 'থেকে', 'type' => 'belongsTo', 'model' => Ghat::class, 'display' => 'label', 'order' => 'name_bn', 'rules' => 'nullable|exists:ghats,id'],
-                    ['name' => 'to_ghat_id', 'label' => 'পর্যন্ত', 'type' => 'belongsTo', 'model' => Ghat::class, 'display' => 'label', 'order' => 'name_bn', 'rules' => 'nullable|exists:ghats,id'],
-                    ['name' => 'vessel_id', 'label' => 'লঞ্চ (নির্দিষ্ট হলে)', 'type' => 'belongsTo', 'model' => Vessel::class, 'display' => 'name_bn', 'order' => 'name_bn', 'rules' => 'nullable|exists:vessels,id'],
-                    ['name' => 'operator_id', 'label' => 'কোম্পানি', 'type' => 'belongsTo', 'model' => Operator::class, 'display' => 'name_bn', 'rules' => 'nullable|exists:operators,id'],
-                    ['name' => 'label', 'label' => 'শ্রেণি (কোম্পানি যে নামে ডাকে)', 'type' => 'text', 'rules' => 'required|string|max:120', 'help' => 'যেমন: ডেক, সিঙ্গেল কেবিন, ডাবল কেবিন, ভিআইপি'],
-                    ['name' => 'fare_class_id', 'label' => 'সমতুল্য সরকারি শ্রেণি', 'type' => 'belongsTo', 'model' => FareClass::class, 'display' => 'name_bn', 'order' => 'sort', 'rules' => 'nullable|exists:fare_classes,id'],
-                    ['name' => 'amount', 'label' => 'ভাড়া (টাকা)', 'type' => 'number', 'rules' => 'required|integer|min:0'],
-                    ['name' => 'collected_on', 'label' => 'সংগ্রহের তারিখ', 'type' => 'date', 'rules' => 'nullable|date'],
-                    ['name' => 'notes', 'label' => 'মন্তব্য', 'type' => 'text', 'rules' => 'nullable|string|max:255'],
-                    ['name' => 'is_published', 'label' => 'পাবলিক সাইটে দেখাবে', 'type' => 'checkbox', 'default' => true],
                 ],
             ],
 

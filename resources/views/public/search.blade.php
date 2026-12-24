@@ -48,42 +48,6 @@
                     </section>
 
                     <section>
-                        <h3 class="lf-section-title">সরকারি ভাড়া বনাম কোম্পানির আদায়কৃত ভাড়া</h3>
-                        @if ($opt['company']->isEmpty())
-                            <p class="text-sm text-deep-500">এই রুটে কোম্পানির আদায়কৃত ভাড়ার তথ্য এখনো যুক্ত হয়নি।</p>
-                        @else
-                            <div class="overflow-x-auto">
-                                <table class="lf-table lf-stack">
-                                    <thead><tr><th>কোম্পানির শ্রেণি</th><th class="lf-num">কোম্পানির ভাড়া</th><th>সমতুল্য সরকারি শ্রেণি</th><th class="lf-num">সরকারি ভাড়া</th><th>পার্থক্য</th><th>তারিখ</th></tr></thead>
-                                    <tbody>
-                                        @foreach ($opt['company'] as $cf)
-                                            @php($gov = $cf->fareClass ? ($opt['fare']['classes'][$cf->fareClass->code]['fare'] ?? null) : null)
-                                            <tr>
-                                                <td class="font-medium">{{ $cf->label }}@if ($cf->vessel)<div class="text-xs text-deep-500">{{ $cf->vessel->name_bn }}</div>@endif</td>
-                                                <td class="lf-num font-semibold">৳{{ bn_money($cf->amount) }}</td>
-                                                <td>{{ $cf->fareClass?->name_bn ?? '—' }}</td>
-                                                <td class="lf-num">{{ $gov !== null ? '৳'.bn_money($gov) : '—' }}</td>
-                                                <td>
-                                                    @if ($gov !== null)
-                                                        @if ($cf->amount > $gov)
-                                                            <span class="lf-badge bg-red-100 text-red-800">৳{{ bn_money($cf->amount - $gov) }} বেশি</span>
-                                                        @elseif ($cf->amount < $gov)
-                                                            <span class="lf-badge-ok">৳{{ bn_money($gov - $cf->amount) }} কম</span>
-                                                        @else
-                                                            <span class="lf-badge-ok">সমান</span>
-                                                        @endif
-                                                    @endif
-                                                </td>
-                                                <td class="text-xs text-deep-500">@if ($cf->collected_on){{ bn($cf->collected_on->format('d-m-Y')) }}@endif</td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
-                        @endif
-                    </section>
-
-                    <section>
                         <h3 class="lf-section-title">সময়সূচি ও লঞ্চ ({{ $from->name_bn }} থেকে {{ $to->name_bn }})</h3>
                         @if ($opt['trips']->isEmpty())
                             <p class="text-sm text-deep-500">এই দিকের ট্রিপের সময়সূচি এখনো যুক্ত হয়নি। <a class="font-semibold text-buoy-600 hover:underline" href="{{ route('routes.show', $route) }}">রুটের পাতায়</a> অন্য দিকের ট্রিপ দেখুন।</p>

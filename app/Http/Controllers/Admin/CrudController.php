@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\FareRate;
 use App\Models\Ghat;
 use App\Models\RouteStop;
+use App\Models\Schedule;
 use App\Models\Vessel;
 use App\Models\VesselImage;
 use App\Models\WaterRoute;
@@ -187,6 +188,13 @@ class CrudController extends Controller
             if (in_array($field['type'], ['belongsTo', 'belongsToMany'], true)) {
                 $options[$field['name']] = $this->relationOptions($field);
             }
+            if ($field['type'] === 'schedules') {
+                $routes = WaterRoute::query()->with('stops.ghat')->orderBy('code')->get();
+                $options['routes'] = $routes->map(fn ($route) => ['id' => $route->id, 'name' => $route->label])->values();
+                $options['routeGhats'] = $routes->mapWithKeys(fn ($route) => [
+                    $route->id => $route->stops->map(fn ($s) => ['id' => $s->ghat_id, 'name' => $s->ghat->name_bn])->values(),
+                ]);
+            }
             if ($field['type'] === 'stops') {
                 $options['ghats'] = Ghat::query()->orderBy('name_bn')->get(['id', 'name_bn', 'district'])
                     ->map(fn ($g) => ['id' => $g->id, 'name' => $g->name_bn.($g->district ? " ({$g->district})" : '')])->values();
@@ -247,6 +255,21 @@ class CrudController extends Controller
                 $rules['contacts.*.person'] = 'nullable|string|max:120';
                 $rules['contacts.*.is_primary'] = 'nullable|boolean';
             }
+            if ($field['type'] === 'schedules') {
+                $rules['trips_present'] = 'nullable';
+                $rules['trips'] = 'nullable|array|max:60';
+                $rules['trips.*.id'] = 'nullable|integer';
+                $rules['trips.*.water_route_id'] = 'required|integer|exists:water_routes,id';
+                $rules['trips.*.from_ghat_id'] = 'required|integer|exists:ghats,id';
+                $rules['trips.*.to_ghat_id'] = 'required|integer|exists:ghats,id';
+                $rules['trips.*.departure_time'] = 'required|date_format:H:i';
+                $rules['trips.*.arrival_time'] = 'nullable|date_format:H:i';
+                $rules['trips.*.time_label'] = 'nullable|string|max:60';
+                $rules['trips.*.frequency'] = ['required', Rule::in(array_keys(config('launch.frequencies')))];
+                $rules['trips.*.days'] = 'nullable|string|max:100';
+                $rules['trips.*.remarks'] = 'nullable|string|max:255';
+                $rules['trips.*.is_active'] = 'nullable|boolean';
+            }
             if ($field['type'] === 'stops') {
                 $rules['stops'] = 'required|array|min:2';
                 $rules['stops.*.ghat_id'] = 'required|integer|exists:ghats,id|distinct';
@@ -268,6 +291,14 @@ class CrudController extends Controller
             sort($sorted);
             if ($kms !== $sorted || $kms[0] != 0.0) {
                 back()->withInput()->withErrors(['stops' => 'প্রথম ঘাটের দূরত্ব ০ হবে এবং পরের ঘাটগুলোর দূরত্ব ক্রমানুসারে বাড়তে হবে।'])->throwResponse();
+            }
+        }
+
+        foreach ($data['trips'] ?? [] as $trip) {
+            $onRoute = RouteStop::query()->where('water_route_id', $trip['water_route_id'])
+                ->whereIn('ghat_id', [$trip['from_ghat_id'], $trip['to_ghat_id']])->distinct()->count('ghat_id');
+            if ($onRoute !== 2) {
+                back()->withInput()->withErrors(['trips' => 'ছাড়ার ঘাট ও গন্তব্য ঘাট আলাদা হতে হবে এবং বাছাই করা রুটের ঘাট হতে হবে।'])->throwResponse();
             }
         }
 
@@ -300,6 +331,7 @@ class CrudController extends Controller
                     case 'gallery':
                     case 'stops':
                     case 'contacts':
+                    case 'schedules':
                         $after[] = $field;
                         break;
                     default:
@@ -334,6 +366,9 @@ class CrudController extends Controller
                 if ($field['type'] === 'contacts' && $item instanceof Vessel && $request->has('contacts_present')) {
                     $this->saveContacts($item, $data['contacts'] ?? []);
                 }
+                if ($field['type'] === 'schedules' && $item instanceof Vessel && $request->has('trips_present')) {
+                    $this->saveTrips($item, $data['trips'] ?? []);
+                }
                 if ($field['type'] === 'stops' && $item instanceof WaterRoute) {
                     $item->stops()->delete();
                     foreach (array_values($data['stops']) as $seq => $s) {
@@ -364,6 +399,70 @@ class CrudController extends Controller
             ])->save();
         }
         $existing->each->delete();
+    }
+
+    /**
+     * Save the trips edited on the launch form. A trip shared with other launches
+     * (rotation) is copied before it is changed, so the other launches keep their time.
+     */
+    protected function saveTrips(Vessel $vessel, array $rows): void
+    {
+        $existing = $vessel->schedules()->withCount('vessels')->get()->keyBy('id');
+        foreach ($rows as $row) {
+            $trip = $existing->pull((int) ($row['id'] ?? 0));
+            $values = [
+                'water_route_id' => (int) $row['water_route_id'],
+                'from_ghat_id' => (int) $row['from_ghat_id'],
+                'to_ghat_id' => (int) $row['to_ghat_id'],
+                'departure_time' => $row['departure_time'].':00',
+                'arrival_time' => filled($row['arrival_time'] ?? null) ? $row['arrival_time'].':00' : null,
+                'time_label' => $row['time_label'] ?? null,
+                'frequency' => $row['frequency'],
+                'days' => $row['days'] ?? null,
+                'remarks' => $row['remarks'] ?? null,
+                'is_active' => ! empty($row['is_active']),
+            ];
+
+            if (! $trip) {
+                $vessel->schedules()->attach(Schedule::create($values)->id);
+
+                continue;
+            }
+
+            // A new departure time makes the old display text wrong, so go back to the automatic one.
+            if (substr((string) $trip->departure_time, 0, 5) !== $row['departure_time'] && $values['time_label'] === $trip->time_label) {
+                $values['time_label'] = null;
+            }
+
+            $changed = collect($values)->contains(function ($value, $key) use ($trip) {
+                $old = $trip->{$key};
+                if (str_ends_with($key, '_time') && $old) {
+                    $old = substr($old, 0, 5).':00';
+                }
+
+                return (string) $old !== (string) $value;
+            });
+            if (! $changed) {
+                continue;
+            }
+
+            if ($trip->vessels_count > 1) {
+                $copy = $trip->replicate(['vessels_count', 'pivot']);
+                $copy->fill($values)->save();
+                $vessel->schedules()->attach($copy->id, ['sort' => $trip->pivot->sort]);
+                $vessel->schedules()->detach($trip->id);
+            } else {
+                Schedule::whereKey($trip->id)->first()->fill($values)->save();
+            }
+        }
+
+        // Removed rows leave this launch; a trip no other launch sails is deleted.
+        foreach ($existing as $trip) {
+            $vessel->schedules()->detach($trip->id);
+            if ($trip->vessels_count <= 1) {
+                Schedule::whereKey($trip->id)->delete();
+            }
+        }
     }
 
     protected function saveGallery(Request $request, Vessel $vessel): void
@@ -414,6 +513,8 @@ class CrudController extends Controller
             $names[$field['name']] = $field['label'];
         }
 
-        return $names + ['stops.*.ghat_id' => 'ঘাট', 'stops.*.km' => 'দূরত্ব', 'gallery_new.*' => 'ছবি', 'contacts.*.phone' => 'যোগাযোগ নম্বর'];
+        return $names + ['stops.*.ghat_id' => 'ঘাট', 'stops.*.km' => 'দূরত্ব', 'gallery_new.*' => 'ছবি', 'contacts.*.phone' => 'যোগাযোগ নম্বর',
+            'trips.*.water_route_id' => 'রুট', 'trips.*.from_ghat_id' => 'ছাড়ার ঘাট', 'trips.*.to_ghat_id' => 'গন্তব্য ঘাট',
+            'trips.*.departure_time' => 'ছাড়ার সময়', 'trips.*.arrival_time' => 'পৌঁছানোর সময়', 'trips.*.frequency' => 'চলাচলের ধরন'];
     }
 }

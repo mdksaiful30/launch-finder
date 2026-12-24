@@ -59,22 +59,6 @@
                     </div>
                 @endif
             </section>
-
-            @if ($vessel->companyFares->isNotEmpty())
-                <section>
-                    <h2 class="lf-section-title">এই লঞ্চের আদায়কৃত ভাড়া</h2>
-                    <div class="lf-card overflow-x-auto">
-                        <table class="lf-table lf-stack">
-                            <thead><tr><th>নৌপথ</th><th>শ্রেণি</th><th class="lf-num">ভাড়া</th></tr></thead>
-                            <tbody>
-                                @foreach ($vessel->companyFares as $cf)
-                                    <tr><td>{{ $cf->route?->name_bn }}</td><td>{{ $cf->label }}</td><td class="lf-num font-semibold">৳{{ bn_money($cf->amount) }}</td></tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-            @endif
         </div>
 
         <aside class="space-y-6">

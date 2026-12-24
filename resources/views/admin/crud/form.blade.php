@@ -34,7 +34,7 @@
                     @if ($title)<h2 class="mb-4 text-lg font-bold text-deep-900">{{ $title }}</h2>@endif
                     <div class="grid gap-4 md:grid-cols-2">
                         @foreach ($fields as $field)
-                            @php($wide = in_array($field['type'], ['textarea', 'belongsToMany', 'gallery', 'stops', 'contacts', 'checkbox'], true))
+                            @php($wide = in_array($field['type'], ['textarea', 'belongsToMany', 'gallery', 'stops', 'contacts', 'schedules', 'checkbox'], true))
                             <div @class(['md:col-span-2' => $wide])>
                                 @include('admin.crud.fields.'.$field['type'], ['field' => $field, 'value' => old($field['name'], $item->{$field['name']} ?? null)])
                                 @if (! empty($field['help']))<p class="lf-help">{{ $field['help'] }}</p>@endif

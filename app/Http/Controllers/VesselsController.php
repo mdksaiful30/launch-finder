@@ -28,7 +28,6 @@ class VesselsController extends Controller
         $vessel->load([
             'operator.contacts', 'images', 'contacts', 'fareClasses',
             'schedules' => fn ($q) => $q->where('is_active', true)->with('route', 'fromGhat', 'toGhat')->orderBy('departure_time'),
-            'companyFares' => fn ($q) => $q->where('is_published', true)->with('route', 'fareClass'),
         ]);
 
         // Government fare for each ghat pair this launch sails; the fare is the same in both directions.

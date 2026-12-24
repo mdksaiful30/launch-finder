@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\CompanyFare;
 use App\Models\Contact;
 use App\Models\FareRate;
 use App\Models\Ghat;
@@ -26,7 +25,6 @@ class DashboardController extends Controller
             ['label' => 'সময়সূচি (ট্রিপ)', 'value' => Schedule::count(), 'slug' => 'schedules'],
             ['label' => 'স্পিডবোট রুট', 'value' => SpeedboatRoute::count(), 'slug' => 'speedboat-routes'],
             ['label' => 'লঞ্চের যোগাযোগ নম্বর', 'value' => Contact::whereNotNull('vessel_id')->count(), 'slug' => 'vessels'],
-            ['label' => 'কোম্পানির ভাড়া', 'value' => CompanyFare::count(), 'slug' => 'company-fares'],
             ['label' => 'নতুন অভিযোগ', 'value' => Report::where('status', 'new')->count(), 'slug' => 'reports'],
         ];
 

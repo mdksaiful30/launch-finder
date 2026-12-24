@@ -5,7 +5,7 @@
         <div class="lf-container pb-14 pt-10 md:pt-14">
             <p class="mb-2 text-sm font-semibold uppercase tracking-wider text-buoy-200">নৌপথে যাত্রা পরিকল্পনা</p>
             <h1 class="max-w-3xl text-3xl font-bold leading-snug md:text-4xl">কোন লঞ্চ কখন ছাড়ে, সরকারি ভাড়া কত — উৎস ও গন্তব্য বেছে নিন</h1>
-            <p class="mt-3 max-w-2xl text-deep-100">ডেক থেকে ভিআইপি কেবিন পর্যন্ত প্রতিটি শ্রেণির সরকার নির্ধারিত ভাড়া, লঞ্চ কোম্পানির আদায়কৃত ভাড়া, সময়সূচি এবং দুই প্রান্তের যোগাযোগ নম্বর একসাথে।</p>
+            <p class="mt-3 max-w-2xl text-deep-100">ডেক থেকে ভিআইপি কেবিন পর্যন্ত প্রতিটি শ্রেণির সরকার নির্ধারিত ভাড়া, সময়সূচি এবং দুই প্রান্তের যোগাযোগ নম্বর একসাথে।</p>
 
             <div class="mt-8 rounded-md bg-white p-4 text-deep-950 shadow-xl md:p-6">
                 <x-search-form :options="$ghatOptions" />

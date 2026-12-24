@@ -34,7 +34,6 @@ class RoutesController extends Controller
         $waterRoute->load([
             'stops.ghat.contacts',
             'schedules' => fn ($q) => $q->where('is_active', true)->with(['vessels.images', 'vessels.contacts', 'fromGhat', 'toGhat'])->orderBy('departure_time'),
-            'companyFares' => fn ($q) => $q->where('is_published', true)->with('fareClass', 'fromGhat', 'toGhat'),
         ]);
 
         $origin = $waterRoute->stops->first();

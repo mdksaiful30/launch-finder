@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\CompanyFare;
 use App\Models\Contact;
 use App\Models\Ghat;
 use App\Models\SpeedboatRoute;
@@ -48,16 +47,7 @@ class SearchController extends Controller
                     : ($a >= $seq[$from->id] && $b <= $seq[$to->id] && $a > $b);
             })->values();
 
-            $company = CompanyFare::query()
-                ->where('water_route_id', $route->id)
-                ->where('is_published', true)
-                ->where(fn ($q) => $q->where(fn ($q) => $q->where('from_ghat_id', $from->id)->where('to_ghat_id', $to->id))
-                    ->orWhere(fn ($q) => $q->whereNull('from_ghat_id')->whereNull('to_ghat_id')))
-                ->with('fareClass', 'vessel')
-                ->orderBy('amount')
-                ->get();
-
-            return compact('route', 'fare', 'trips', 'company', 'forward');
+            return compact('route', 'fare', 'trips', 'forward');
         })
             ->filter(fn ($o) => $o['fare'] !== null)
             ->sortBy([fn ($a, $b) => $b['trips']->count() <=> $a['trips']->count(), fn ($a, $b) => $a['fare']['km'] <=> $b['fare']['km']])
