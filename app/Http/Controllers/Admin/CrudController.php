@@ -83,6 +83,21 @@ class CrudController extends Controller
             $q->where($f['name'], $request->query('filter'));
         }
 
+        // Launches by the route they sail: only routes that have a launch are offered.
+        $routeOptions = [];
+        if (! empty($r['route_filter'])) {
+            if (filled($route = $request->query('route'))) {
+                $q->whereHas('schedules', fn ($h) => $h->where('water_route_id', (int) $route));
+            }
+            $counts = DB::table('schedules')
+                ->join('schedule_vessel', 'schedule_vessel.schedule_id', '=', 'schedules.id')
+                ->groupBy('water_route_id')
+                ->selectRaw('water_route_id, count(distinct vessel_id) as total')
+                ->pluck('total', 'water_route_id');
+            $routeOptions = WaterRoute::query()->whereKey($counts->keys())->orderBy('code')->get()
+                ->mapWithKeys(fn ($m) => [$m->id => $m->label.' ('.bn($counts[$m->id]).')'])->all();
+        }
+
         [$col, $dir] = $r['order'] ?? ['id', 'desc'];
         $q->orderBy($col, $dir)->orderByDesc('id');
 
@@ -96,6 +111,7 @@ class CrudController extends Controller
             'r' => $r,
             'items' => $q->paginate(25)->withQueryString(),
             'filterOptions' => $filterOptions,
+            'routeOptions' => $routeOptions,
         ]);
     }
 

@@ -276,6 +276,7 @@ class Resources
                 'withCount' => ['schedules', 'images'],
                 'order' => ['name_bn', 'asc'],
                 'search' => ['name_bn', 'name_en', 'registration_no', 'contacts.phone'],
+                'route_filter' => true,
                 'filter' => ['name' => 'vessel_type', 'label' => 'ধরন', 'options' => config('launch.vessel_types')],
                 'columns' => [
                     'cover_image' => ['label' => 'ছবি', 'type' => 'thumb'],
