@@ -38,7 +38,7 @@
             <h2 class="lf-section-title">নৌরুটের শ্রেণি</h2>
             <div class="grid gap-3 sm:grid-cols-2">
                 @foreach ($categories as $name => $total)
-                    <a href="{{ route('routes.index') }}#cat-{{ $loop->index }}" class="lf-card flex items-center justify-between px-4 py-3 hover:border-deep-300">
+                    <a href="{{ route('routes.index') }}#cat-{{ array_search($name, config('launch.categories')) }}" class="lf-card flex items-center justify-between px-4 py-3 hover:border-deep-300">
                         <span class="font-medium">{{ $name }}</span>
                         <span class="lf-badge-ac">{{ bn($total) }}টি</span>
                     </a>

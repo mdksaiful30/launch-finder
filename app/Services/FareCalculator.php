@@ -99,12 +99,20 @@ class FareCalculator
             ->latest('id')
             ->first();
 
+        // Where the government has not fixed a fare (coastal routes), only an entered exceptional
+        // fare is shown, as an estimate; the central rate is not applied.
+        $pending = (bool) $route->fare_pending;
+        if ($pending && ! $override) {
+            return ['km' => $km, 'deck' => null, 'override' => null, 'pending' => true, 'classes' => []];
+        }
+
         $deck = $override?->deck_fare ?? $this->deckForKm($km);
 
         return [
             'km' => $km,
             'deck' => $deck,
             'override' => $override,
+            'pending' => $pending,
             'classes' => $this->classFares($deck),
         ];
     }

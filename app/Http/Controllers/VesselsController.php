@@ -6,7 +6,6 @@ use App\Models\Vessel;
 use App\Models\WaterRoute;
 use App\Services\FareCalculator;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class VesselsController extends Controller
@@ -30,18 +29,11 @@ class VesselsController extends Controller
 
         $route = (int) $request->query('route');
         if ($route) {
-            $q->whereHas('schedules', fn ($s) => $s->where('is_active', true)->where('water_route_id', $route));
+            $q->onRoute($route, public: true);
         }
 
         // Only routes that an active launch sails are offered, with the number of launches on each.
-        $counts = DB::table('schedules')
-            ->join('schedule_vessel', 'schedule_vessel.schedule_id', '=', 'schedules.id')
-            ->join('vessels', 'vessels.id', '=', 'schedule_vessel.vessel_id')
-            ->where('schedules.is_active', true)
-            ->where('vessels.is_active', true)
-            ->groupBy('water_route_id')
-            ->selectRaw('water_route_id, count(distinct vessel_id) as total')
-            ->pluck('total', 'water_route_id');
+        $counts = Vessel::countsByRoute(public: true);
         $routeOptions = WaterRoute::query()->where('is_active', true)->whereKey($counts->keys())->orderBy('code')->get()
             ->mapWithKeys(fn ($m) => [$m->id => $m->label.' ('.bn($counts[$m->id]).')'])->all();
 
@@ -59,6 +51,7 @@ class VesselsController extends Controller
         abort_unless($vessel->is_active, 404);
         $vessel->load([
             'operator.contacts', 'images', 'contacts', 'fareClasses',
+            'routes' => fn ($q) => $q->where('is_active', true)->orderBy('code'),
             'schedules' => fn ($q) => $q->where('is_active', true)->with('route', 'fromGhat', 'toGhat')->orderBy('departure_time'),
         ]);
 

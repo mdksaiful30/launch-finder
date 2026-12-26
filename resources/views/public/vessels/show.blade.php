@@ -40,6 +40,12 @@
 
             <section>
                 <h2 class="lf-section-title">সময়সূচি</h2>
+                @php $extraRoutes = $vessel->routes->whereNotIn('id', $vessel->schedules->pluck('water_route_id')); @endphp
+                @if ($extraRoutes->isNotEmpty())
+                    <p class="mb-3 text-sm text-deep-700">চলাচলের রুট:
+                        @foreach ($extraRoutes as $r)<a class="font-medium hover:text-buoy-600" href="{{ route('routes.show', $r) }}">{{ $r->name_bn }}</a>{{ $loop->last ? '' : ', ' }}@endforeach
+                    </p>
+                @endif
                 @if ($vessel->schedules->isEmpty())
                     <p class="text-sm text-deep-500">সময়সূচি যুক্ত হয়নি।</p>
                 @else
@@ -58,6 +64,21 @@
                             </tbody>
                         </table>
                     </div>
+                    @php $remarks = $vessel->schedules->filter(fn ($s) => filled($s->remarks))->groupBy(fn ($s) => trim($s->remarks)); @endphp
+                    @if ($remarks->isNotEmpty())
+                        <div class="lf-card-accent mt-3 p-4 text-sm text-deep-700">
+                            <h3 class="mb-1 font-bold text-deep-900">বিশেষ মন্তব্য</h3>
+                            @foreach ($remarks as $text => $trips)
+                                <p>
+                                    {{-- name the trips only when the remark does not apply to all of them --}}
+                                    @if ($trips->count() < $vessel->schedules->count())
+                                        <span class="font-semibold">{{ $trips->map(fn ($s) => $s->fromGhat?->name_bn.' → '.$s->toGhat?->name_bn.' ('.$s->display_time.')')->implode(', ') }}:</span>
+                                    @endif
+                                    {{ $text }}
+                                </p>
+                            @endforeach
+                        </div>
+                    @endif
                 @endif
             </section>
         </div>
@@ -90,10 +111,13 @@
                     </dl>
                     {{-- Only the classes ticked for this launch in the admin form --}}
                     @if ($classes->isNotEmpty())
-                        <h3 class="mt-4 mb-1 text-deep-500">শ্রেণি ও সরকারি ভাড়া</h3>
+                        <h3 class="mt-4 mb-1 text-deep-500">শ্রেণি ও {{ $fareBlocks->isNotEmpty() && $fareBlocks->every(fn ($b) => $b['fare']['pending']) ? 'আনুমানিক' : 'সরকারি' }} ভাড়া</h3>
                         @forelse ($fareBlocks as $block)
                             <div class="mb-2 rounded-md border border-deep-100">
-                                <h4 class="bg-deep-50 px-3 py-1.5 font-bold text-deep-800">{{ $block['label'] }}</h4>
+                                <h4 class="bg-deep-50 px-3 py-1.5 font-bold text-deep-800">{{ $block['label'] }} @if ($block['fare']['pending'])<span class="lf-badge-warn">{{ $block['fare']['deck'] === null ? 'ভাড়া নির্ধারিত হয়নি' : 'আনুমানিক' }}</span>@endif</h4>
+                                @if ($block['fare']['pending'])
+                                    <div class="p-2">@include('partials.fare-pending', ['estimated' => $block['fare']['deck'] !== null])</div>
+                                @endif
                                 <ul class="divide-y divide-sand-100">
                                     @foreach ($classes as $c)
                                         <li class="flex items-center justify-between gap-3 px-3 py-2">

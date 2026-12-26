@@ -33,18 +33,23 @@
                     </div>
                     <div class="flex items-center gap-4 text-right">
                         <div><div class="text-xs text-deep-500">দূরত্ব</div><div class="text-lg font-bold">{{ bn_km($opt['fare']['km']) }} কি.মি.</div></div>
-                        <div><div class="text-xs text-deep-500">ডেক ভাড়া</div><div class="text-lg font-bold text-buoy-600">৳{{ bn_money($opt['fare']['deck']) }}</div></div>
+                        <div><div class="text-xs text-deep-500">{{ $opt['fare']['pending'] ? 'আনুমানিক ডেক ভাড়া' : 'ডেক ভাড়া' }}</div><div class="text-lg font-bold text-buoy-600">{{ $opt['fare']['deck'] === null ? 'নির্ধারিত হয়নি' : '৳'.bn_money($opt['fare']['deck']) }}</div></div>
                     </div>
                 </header>
 
                 <div class="space-y-8 p-4">
                     <section>
-                        <h3 class="lf-section-title">সরকার নির্ধারিত ভাড়া (শ্রেণিভিত্তিক)</h3>
+                        <h3 class="lf-section-title">{{ $opt['fare']['pending'] ? 'আনুমানিক ভাড়া' : 'সরকার নির্ধারিত ভাড়া' }} (শ্রেণিভিত্তিক)</h3>
+                        @if ($opt['fare']['pending'])
+                            @include('partials.fare-pending', ['estimated' => $opt['fare']['deck'] !== null])
+                        @endif
                         @include('partials.fare-classes', ['fare' => $opt['fare']])
-                        <p class="mt-2 text-xs text-deep-500">
-                            প্রতিবন্ধী ব্যক্তি ও একজন সহযোগী: ডেক ভাড়ায় {{ bn($rate?->disabled_discount_percent ?? 50) }}% রেয়াত।
-                            @if ($opt['fare']['override']) সরকারি তালিকায় মুদ্রিত ব্যতিক্রমী ভাড়া প্রয়োগ করা হয়েছে। @endif
-                        </p>
+                        @unless ($opt['fare']['pending'])
+                            <p class="mt-2 text-xs text-deep-500">
+                                প্রতিবন্ধী ব্যক্তি ও একজন সহযোগী: ডেক ভাড়ায় {{ bn($rate?->disabled_discount_percent ?? 50) }}% রেয়াত।
+                                @if ($opt['fare']['override']) সরকারি তালিকায় মুদ্রিত ব্যতিক্রমী ভাড়া প্রয়োগ করা হয়েছে। @endif
+                            </p>
+                        @endunless
                     </section>
 
                     <section>

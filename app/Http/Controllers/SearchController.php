@@ -73,7 +73,7 @@ class SearchController extends Controller
             'endContacts' => $endContacts,
             'classes' => $calc->classes(),
             'rate' => $calc->rate(),
-            'disabledDeck' => $options->first() ? $calc->disabledDeck($options->first()['fare']['deck']) : null,
+            'disabledDeck' => isset($options->first()['fare']['deck']) ? $calc->disabledDeck($options->first()['fare']['deck']) : null,
             'ghatOptions' => PublicData::ghatOptions(),
         ]);
     }

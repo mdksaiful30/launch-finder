@@ -32,7 +32,9 @@ class HomeController extends Controller
                 'trips' => Schedule::where('is_active', true)->count(),
                 'speedboats' => SpeedboatRoute::where('is_active', true)->count(),
             ],
-            'categories' => WaterRoute::where('is_active', true)->selectRaw('category, count(*) as total')->groupBy('category')->pluck('total', 'category'),
+            'categories' => WaterRoute::where('is_active', true)->selectRaw('category, count(*) as total')->groupBy('category')->pluck('total', 'category')
+                // same order as the routes page, so that the #cat-N links match
+                ->sortBy(fn ($total, $name) => array_search($name, config('launch.categories'))),
         ]);
     }
 }

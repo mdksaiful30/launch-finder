@@ -91,13 +91,9 @@ class CrudController extends Controller
         $routeOptions = [];
         if (! empty($r['route_filter'])) {
             if (filled($route = $request->query('route'))) {
-                $q->whereHas('schedules', fn ($h) => $h->where('water_route_id', (int) $route));
+                $q->onRoute((int) $route);
             }
-            $counts = DB::table('schedules')
-                ->join('schedule_vessel', 'schedule_vessel.schedule_id', '=', 'schedules.id')
-                ->groupBy('water_route_id')
-                ->selectRaw('water_route_id, count(distinct vessel_id) as total')
-                ->pluck('total', 'water_route_id');
+            $counts = Vessel::countsByRoute();
             $routeOptions = WaterRoute::query()->whereKey($counts->keys())->orderBy('code')->get()
                 ->mapWithKeys(fn ($m) => [$m->id => $m->label.' ('.bn($counts[$m->id]).')'])->all();
         }
@@ -215,6 +211,13 @@ class CrudController extends Controller
                     $route->id => $route->stops->map(fn ($s) => ['id' => $s->ghat_id, 'name' => $s->ghat->name_bn])->values(),
                 ]);
             }
+            if ($field['type'] === 'routeVessels') {
+                $options['routeVessels'] = Vessel::query()->orderBy('name_bn')->orderBy('id')->get();
+                $options['routeTrips'] = $item->exists
+                    ? $item->schedules()->with('vessels')->get()->flatMap->vessels->countBy('id')
+                    : collect();
+                $options['routeTicked'] = $item->exists ? $item->vessels()->pluck('vessels.id')->all() : [];
+            }
             if ($field['type'] === 'stops') {
                 $options['ghats'] = Ghat::query()->orderBy('name_bn')->get(['id', 'name_bn', 'district'])
                     ->map(fn ($g) => ['id' => $g->id, 'name' => $g->name_bn.($g->district ? " ({$g->district})" : '')])->values();
@@ -290,6 +293,11 @@ class CrudController extends Controller
                 $rules['trips.*.remarks'] = 'nullable|string|max:255';
                 $rules['trips.*.is_active'] = 'nullable|boolean';
             }
+            if ($field['type'] === 'routeVessels') {
+                $rules['route_vessels_present'] = 'nullable';
+                $rules['route_vessels'] = 'nullable|array';
+                $rules['route_vessels.*'] = 'integer|exists:vessels,id';
+            }
             if ($field['type'] === 'stops') {
                 $rules['stops'] = 'required|array|min:2';
                 $rules['stops.*.ghat_id'] = 'required|integer|exists:ghats,id|distinct';
@@ -352,6 +360,7 @@ class CrudController extends Controller
                     case 'stops':
                     case 'contacts':
                     case 'schedules':
+                    case 'routeVessels':
                         $after[] = $field;
                         break;
                     default:
@@ -388,6 +397,11 @@ class CrudController extends Controller
                 }
                 if ($field['type'] === 'schedules' && $item instanceof Vessel && $request->has('trips_present')) {
                     $this->saveTrips($item, $data['trips'] ?? []);
+                }
+                if ($field['type'] === 'routeVessels' && $item instanceof WaterRoute && $request->has('route_vessels_present')) {
+                    // Launches with a trip here are locked in the form (not submitted), so keep them.
+                    $onTrips = $item->schedules()->with('vessels')->get()->flatMap->vessels->pluck('id');
+                    $item->vessels()->sync($onTrips->merge($data['route_vessels'] ?? [])->map(fn ($id) => (int) $id)->unique()->all());
                 }
                 if ($field['type'] === 'stops' && $item instanceof WaterRoute) {
                     $item->stops()->delete();

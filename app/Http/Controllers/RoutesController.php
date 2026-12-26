@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Vessel;
 use App\Models\WaterRoute;
 use App\Services\FareCalculator;
 use Illuminate\View\View;
@@ -44,7 +45,8 @@ class RoutesController extends Controller
 
         $directions = $waterRoute->schedules->groupBy(fn ($s) => ($s->fromGhat?->name_bn ?? '?').' → '.($s->toGhat?->name_bn ?? '?'));
 
-        $vessels = $waterRoute->schedules->flatMap->vessels->unique('id')->values();
+        $vessels = Vessel::query()->where('is_active', true)->onRoute($waterRoute->id, public: true)
+            ->with('images', 'contacts')->orderBy('name_bn')->get();
 
         return view('public.routes.show', [
             'route' => $waterRoute,

@@ -4,13 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class WaterRoute extends Model
 {
     protected $guarded = ['id'];
 
-    protected $casts = ['total_km' => 'float', 'is_active' => 'boolean'];
+    protected $casts = ['total_km' => 'float', 'is_active' => 'boolean', 'fare_pending' => 'boolean'];
 
     public function getRouteKeyName(): string
     {
@@ -40,6 +41,11 @@ class WaterRoute extends Model
     public function schedules(): HasMany
     {
         return $this->hasMany(Schedule::class);
+    }
+
+    public function vessels(): BelongsToMany
+    {
+        return $this->belongsToMany(Vessel::class);
     }
 
     public function companyFares(): HasMany

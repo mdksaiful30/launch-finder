@@ -17,7 +17,10 @@
 
     <div class="lf-container mt-8 space-y-10">
         <section>
-            <h2 class="lf-section-title">{{ $route->stops->first()?->ghat?->name_bn }} থেকে প্রতিটি ঘাটের শ্রেণিভিত্তিক সরকারি ভাড়া (টাকা)</h2>
+            <h2 class="lf-section-title">{{ $route->stops->first()?->ghat?->name_bn }} থেকে প্রতিটি ঘাটের শ্রেণিভিত্তিক {{ $route->fare_pending ? 'আনুমানিক' : 'সরকারি' }} ভাড়া (টাকা)</h2>
+            @if ($route->fare_pending)
+                @include('partials.fare-pending', ['estimated' => $rows->contains(fn ($r) => isset($r['fare']['deck']))])
+            @endif
             {{-- One collapsible panel per ghat, so no sideways scrolling on any screen --}}
             <div class="space-y-3">
                 @forelse ($rows as $row)
@@ -29,7 +32,7 @@
                                 <span class="text-sm text-deep-500">{{ bn_km($row['stop']->km_from_origin) }} কি.মি.</span>
                             </span>
                             @if (isset($row['fare']['classes']['DECK']['fare']))
-                                <span class="text-sm text-deep-500">ডেক <strong class="text-base text-deep-900">৳{{ bn_money($row['fare']['classes']['DECK']['fare']) }}</strong></span>
+                                <span class="text-sm text-deep-500">{{ $route->fare_pending ? 'আনুমানিক ডেক' : 'ডেক' }} <strong class="text-base text-deep-900">৳{{ bn_money($row['fare']['classes']['DECK']['fare']) }}</strong></span>
                             @endif
                         </summary>
                         <div class="grid items-start gap-3 border-t border-sand-100 p-3 md:grid-cols-2 lg:grid-cols-3">
@@ -65,7 +68,34 @@
         </section>
 
         <section>
-            <h2 class="lf-section-title">সময়সূচি ও লঞ্চের তালিকা</h2>
+            <h2 class="lf-section-title">এই রুটে চলাচলকারী লঞ্চ ({{ bn($vessels->count()) }}টি)</h2>
+            @if ($vessels->isEmpty())
+                <div class="lf-card p-4 text-sm text-deep-500">এই রুটের কোনো লঞ্চ এখনো যুক্ত হয়নি।</div>
+            @else
+                <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($vessels as $v)
+                        <li class="lf-card flex items-center gap-3 p-3">
+                            @if ($v->cover_url)
+                                <img src="{{ $v->cover_url }}" alt="" class="h-14 w-20 shrink-0 rounded object-cover">
+                            @else
+                                <span class="flex h-14 w-20 shrink-0 items-center justify-center rounded bg-deep-50 text-deep-300"><x-logo :mono="true" class="h-6 w-6" /></span>
+                            @endif
+                            <div class="min-w-0">
+                                <a href="{{ route('vessels.show', $v) }}" class="font-bold text-deep-900 hover:text-buoy-600">{{ $v->name_bn }}</a>
+                                <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-deep-500">
+                                    <span>{{ $v->type_label }}</span>
+                                    <span class="{{ $v->status_info['badge'] }}">{{ $v->status_info['label'] }}</span>
+                                </div>
+                                @if ($c = $v->contacts->first())<a href="{{ $c->tel }}" class="text-sm text-deep-700 hover:text-buoy-600">{{ $c->phone }}</a>@endif
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+
+        <section>
+            <h2 class="lf-section-title">সময়সূচি</h2>
             @forelse ($directions as $label => $trips)
                 <h3 class="mb-2 mt-6 font-bold text-deep-800">{{ $label }} <span class="text-sm font-normal text-deep-500">({{ bn($trips->count()) }}টি ট্রিপ)</span></h3>
                 <div class="lf-card">@include('partials.trips', ['trips' => $trips])</div>

@@ -24,7 +24,7 @@ use App\Models\WaterRoute;
  *
  * Every entry becomes a full add / edit / delete screen under /admin/{slug}.
  * Field types: text, textarea, number, decimal, date, time, email, url, password,
- * select, checkbox, belongsTo, belongsToMany, image, gallery (vessel photos), stops (route ghat list).
+ * select, checkbox, belongsTo, belongsToMany, image, gallery (vessel photos), stops (route ghat list), routeVessels (launch ticks).
  */
 class Resources
 {
@@ -179,8 +179,10 @@ class Resources
                     ['name' => 'name_en', 'label' => 'নৌপথের নাম (ইংরেজি)', 'type' => 'text', 'rules' => 'nullable|string|max:255'],
                     ['name' => 'category', 'label' => 'শ্রেণি', 'type' => 'select', 'options' => $categories, 'rules' => 'required|string'],
                     ['name' => 'notes', 'label' => 'মন্তব্য', 'type' => 'textarea', 'rules' => 'nullable|string'],
+                    ['name' => 'fare_pending', 'label' => 'উপকূলীয় নৌপথ: সরকারি ভাড়া এখনো নির্ধারিত হয়নি (টিক দিলে "ব্যতিক্রমী ভাড়া" আনুমানিক ভাড়া হিসেবে দেখাবে)', 'type' => 'checkbox'],
                     ['name' => 'is_active', 'label' => 'সক্রিয়', 'type' => 'checkbox', 'default' => true],
                     ['name' => 'stops', 'label' => 'ঘাটসমূহ (উৎস থেকে ক্রমানুসারে)', 'type' => 'stops'],
+                    ['name' => 'route_vessels', 'label' => 'এই রুটে চলাচলকারী লঞ্চ', 'type' => 'routeVessels'],
                 ],
             ],
 

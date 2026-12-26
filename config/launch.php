@@ -18,6 +18,7 @@ return [
         'বরিশাল থেকে বিভিন্ন গন্তব্য',
         'দক্ষিণাঞ্চলের আঞ্চলিক (আন্তঃজেলা/উপজেলা) রুট',
         'পদ্মা-যমুনা খেয়া/ফেরিঘাট রুট',
+        'উপকূলীয় নৌপথ (কক্সবাজার হতে বিভিন্ন গন্তব্য)',
     ],
 
     'vessel_types' => [
@@ -26,6 +27,7 @@ return [
         'steamer' => 'স্টিমার',
         'waterbus' => 'ওয়াটার বাস',
         'trawler' => 'ট্রলার',
+        'cruise' => 'ক্রুজ শিপ (Cruise Ship)',
     ],
 
     // Operating status shown on the public launch pages; the badge is a class from resources/css/app.css.
