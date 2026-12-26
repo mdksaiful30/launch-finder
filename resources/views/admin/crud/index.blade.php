@@ -25,6 +25,14 @@
                 @endforeach
             </select>
         @endif
+        @if (! empty($r['status_filter']))
+            <select name="status" class="lf-input w-full sm:max-w-xs" onchange="this.form.submit()" aria-label="অবস্থা">
+                <option value="">অবস্থা: সব</option>
+                @foreach ($r['status_filter'] as $val => $s)
+                    <option value="{{ $val }}" @selected(request('status') === $val)>{{ $s['label'] }}</option>
+                @endforeach
+            </select>
+        @endif
         @if ($routeOptions)
             <select name="route" class="lf-input w-full sm:max-w-xs" onchange="this.form.submit()" aria-label="রুট">
                 <option value="">রুট: সব</option>
@@ -34,7 +42,7 @@
             </select>
         @endif
         <button class="lf-btn-deep flex-1 sm:flex-none">খুঁজুন</button>
-        @if (request('q') || request('filter') || request('route'))<a href="{{ route('admin.crud.index', $r['slug']) }}" class="lf-btn-ghost">মুছুন</a>@endif
+        @if (request('q') || request('filter') || request('route') || request('status'))<a href="{{ route('admin.crud.index', $r['slug']) }}" class="lf-btn-ghost">মুছুন</a>@endif
     </form>
 
     <div class="lf-card overflow-x-auto">

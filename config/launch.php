@@ -28,6 +28,14 @@ return [
         'trawler' => 'ট্রলার',
     ],
 
+    // Operating status shown on the public launch pages; the badge is a class from resources/css/app.css.
+    'vessel_statuses' => [
+        'active' => ['label' => 'সক্রিয়', 'badge' => 'lf-status lf-status-active'],
+        'inactive' => ['label' => 'নিষ্ক্রিয়', 'badge' => 'lf-status lf-status-inactive'],
+        'unverified' => ['label' => 'যাচাই হয়নি', 'badge' => 'lf-status lf-status-unverified'],
+        'suspended' => ['label' => 'স্থগিত', 'badge' => 'lf-status lf-status-suspended'],
+    ],
+
     'frequencies' => [
         'daily' => 'দৈনিক',
         'rotation' => 'রোটেশন',

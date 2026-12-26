@@ -17,6 +17,9 @@
     @case('map')
         {{ $spec['map'][$value] ?? $value ?? '—' }}
         @break
+    @case('status')
+        <span class="{{ $spec['map'][$value]['badge'] ?? 'lf-badge-nonac' }}">{{ $spec['map'][$value]['label'] ?? $value ?? '—' }}</span>
+        @break
     @case('money')
         {{ $value !== null ? '৳'.bn_money($value) : '—' }}
         @break

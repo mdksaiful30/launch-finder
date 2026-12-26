@@ -13,6 +13,8 @@ class Vessel extends Model
 
     protected $casts = ['is_active' => 'boolean'];
 
+    protected $attributes = ['status' => 'active'];
+
     public function operator(): BelongsTo
     {
         return $this->belongsTo(Operator::class);
@@ -65,6 +67,12 @@ class Vessel extends Model
         $path = $this->cover_image ?: $this->images->first()?->path;
 
         return $path ? asset($path) : null;
+    }
+
+    /** @return array{label: string, badge: string} */
+    public function getStatusInfoAttribute(): array
+    {
+        return config('launch.vessel_statuses.'.$this->status, config('launch.vessel_statuses.unverified'));
     }
 
     public function getTypeLabelAttribute(): string

@@ -83,6 +83,10 @@ class CrudController extends Controller
             $q->where($f['name'], $request->query('filter'));
         }
 
+        if (! empty($r['status_filter']) && array_key_exists($status = (string) $request->query('status'), $r['status_filter'])) {
+            $q->where('status', $status);
+        }
+
         // Launches by the route they sail: only routes that have a launch are offered.
         $routeOptions = [];
         if (! empty($r['route_filter'])) {

@@ -89,6 +89,15 @@
 @utility lf-badge-ac { @apply lf-badge bg-deep-100 text-deep-800; }
 @utility lf-badge-nonac { @apply lf-badge bg-sand-100 text-deep-700; }
 @utility lf-badge-warn { @apply lf-badge bg-buoy-100 text-buoy-700; }
+/* Launch status pill: solid colour with a white dot, laid over the photo on cards. */
+@utility lf-status {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap text-white shadow;
+    &::before { content: ''; @apply h-1.5 w-1.5 rounded-full bg-white; }
+}
+@utility lf-status-active { @apply bg-emerald-500/90; }
+@utility lf-status-inactive { @apply bg-slate-500/90; }
+@utility lf-status-unverified { @apply bg-amber-500/90; }
+@utility lf-status-suspended { @apply bg-red-500/90; }
 @utility lf-badge-ok { @apply lf-badge bg-emerald-100 text-emerald-800; }
 
 @utility lf-num { @apply text-right tabular-nums whitespace-nowrap; }

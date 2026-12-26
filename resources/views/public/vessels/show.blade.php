@@ -11,6 +11,7 @@
             <a href="{{ route('vessels.index') }}" class="text-sm text-deep-200 hover:text-white">← সকল লঞ্চ</a>
             <h1 class="mt-2 text-2xl font-bold md:text-3xl">{{ $vessel->name_bn }}</h1>
             <div class="mt-1 text-sm text-deep-100">{{ $vessel->type_label }}@if ($vessel->operator) · {{ $vessel->operator->name_bn }}@endif</div>
+            <div class="mt-2"><span class="{{ $vessel->status_info['badge'] }}">{{ $vessel->status_info['label'] }}</span></div>
         </div>
     </section>
 

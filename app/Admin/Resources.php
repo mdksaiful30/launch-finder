@@ -277,6 +277,7 @@ class Resources
                 'order' => ['name_bn', 'asc'],
                 'search' => ['name_bn', 'name_en', 'registration_no', 'contacts.phone'],
                 'route_filter' => true,
+                'status_filter' => config('launch.vessel_statuses'),
                 'filter' => ['name' => 'vessel_type', 'label' => 'ধরন', 'options' => config('launch.vessel_types')],
                 'columns' => [
                     'cover_image' => ['label' => 'ছবি', 'type' => 'thumb'],
@@ -286,7 +287,8 @@ class Resources
                     'contacts' => ['label' => 'যোগাযোগ নম্বর', 'type' => 'list', 'attr' => 'phone'],
                     'images_count' => ['label' => 'গ্যালারি', 'type' => 'num'],
                     'schedules_count' => ['label' => 'ট্রিপ', 'type' => 'num'],
-                    'is_active' => ['label' => 'সক্রিয়', 'type' => 'bool'],
+                    'status' => ['label' => 'অবস্থা', 'type' => 'status', 'map' => config('launch.vessel_statuses')],
+                    'is_active' => ['label' => 'ওয়েবসাইটে', 'type' => 'bool'],
                 ],
                 'sections' => [
                     'মূল তথ্য' => [
@@ -299,7 +301,8 @@ class Resources
                         ['name' => 'capacity', 'label' => 'যাত্রী ধারণক্ষমতা', 'type' => 'number', 'rules' => 'nullable|integer|min:0'],
                         ['name' => 'fareClasses', 'label' => 'এই লঞ্চে যেসব শ্রেণি আছে', 'type' => 'belongsToMany', 'model' => FareClass::class, 'display' => 'name_bn', 'order' => 'sort'],
                         ['name' => 'description', 'label' => 'বিবরণ', 'type' => 'textarea', 'rules' => 'nullable|string'],
-                        ['name' => 'is_active', 'label' => 'সক্রিয়', 'type' => 'checkbox', 'default' => true],
+                        ['name' => 'status', 'label' => 'অবস্থা (Status)', 'type' => 'select', 'options' => array_map(fn ($s) => $s['label'], config('launch.vessel_statuses')), 'rules' => 'required|in:'.implode(',', array_keys(config('launch.vessel_statuses'))), 'default' => 'active'],
+                        ['name' => 'is_active', 'label' => 'ওয়েবসাইটে দেখাবে', 'type' => 'checkbox', 'default' => true],
                     ],
                     'সময়সূচি' => [
                         ['name' => 'trips', 'label' => 'এই লঞ্চের ট্রিপ ও ছাড়ার সময়', 'type' => 'schedules'],
